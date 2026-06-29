@@ -1,0 +1,3010 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Calculator</title>
+    <meta
+      name="description"
+      content="연봉 실수령액, 퇴직금, 대출 이자, 전세와 월세 비용을 계산하는 생활 돈 계산기입니다."
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+    />
+    <style>
+      :root {
+        --bg: #f3f4fb;
+        --panel: #ffffff;
+        --ink: #161a2c;
+        --muted: #767e90;
+        --line: #e8e9f4;
+        --soft: #eef1ff;
+        --primary: #3654ff;
+        --primary-dark: #2540d6;
+        --primary-soft: #eaefff;
+        --accent: #ff7a59;
+        --accent-soft: #fff0ea;
+        --good: #1faa70;
+        --good-soft: #e8f8ef;
+        --radius-lg: 26px;
+        --radius-md: 18px;
+        --radius-sm: 12px;
+        --shadow-sm: 0 2px 10px rgba(22, 26, 44, 0.05);
+        --shadow-md: 0 16px 40px rgba(22, 26, 44, 0.07);
+        --shadow-lg: 0 28px 70px rgba(20, 24, 56, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+          "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app-shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      /* ---------- Hero ---------- */
+
+      .top-area {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 24px;
+        align-items: end;
+        padding: 44px 40px;
+        border-radius: var(--radius-lg);
+        background: radial-gradient(120% 140% at 100% 0%, #4f6bff 0%, #1c2566 58%, #11143b 100%);
+        color: #ffffff;
+        box-shadow: var(--shadow-lg);
+        isolation: isolate;
+      }
+
+      .top-area::before,
+      .top-area::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(46px);
+        z-index: -1;
+        opacity: 0.55;
+      }
+
+      .top-area::before {
+        width: 280px;
+        height: 280px;
+        top: -120px;
+        right: 60px;
+        background: #ff7a59;
+      }
+
+      .top-area::after {
+        width: 220px;
+        height: 220px;
+        bottom: -100px;
+        left: 10%;
+        background: #34e0c4;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        margin: 0 0 14px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #d7ddff;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .section-kicker {
+        display: inline-flex;
+        margin: 0 0 10px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+
+      h1 {
+        max-width: 760px;
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      h2 {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.3;
+      }
+
+      .lead {
+        max-width: 720px;
+        margin: 16px 0 0;
+        color: #d7dcf7;
+        font-size: 16.5px;
+        line-height: 1.7;
+      }
+
+      .summary-card {
+        position: relative;
+        display: grid;
+        gap: 10px;
+        min-height: 128px;
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(6px);
+      }
+
+      .summary-card strong {
+        font-size: 26px;
+        font-weight: 800;
+      }
+
+      .summary-card span {
+        color: #d7dcf7;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* ---------- Nav ---------- */
+
+      .tool-nav {
+        position: sticky;
+        top: 14px;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 18px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(14px);
+      }
+
+      .nav-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 50px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #767e90;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .nav-button svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        flex-shrink: 0;
+      }
+
+      .nav-button:hover {
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+      }
+
+      .nav-button.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(54, 84, 255, 0.32);
+      }
+
+      /* ---------- Panels ---------- */
+
+      .tool-panel {
+        display: none;
+        margin-top: 16px;
+        padding: 34px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--panel);
+        box-shadow: var(--shadow-md);
+      }
+
+      .tool-panel.active {
+        display: block;
+        animation: panel-in 0.25s ease;
+      }
+
+      @keyframes panel-in {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .panel-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+        gap: 24px;
+        align-items: end;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-heading p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 15px;
+      }
+
+      .calculator-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+        gap: 28px;
+        padding-top: 26px;
+      }
+
+      .form-area {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+
+      .inline-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: #4a5266;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 50px;
+        padding: 0 16px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: #fbfbfe;
+        color: var(--ink);
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      input:hover,
+      select:hover {
+        border-color: #c7cdf0;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        background: #ffffff;
+        box-shadow: 0 0 0 4px var(--primary-soft);
+      }
+
+      select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23767e90' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+      }
+
+      /* ---------- Result card ---------- */
+
+      .result-area {
+        display: grid;
+        gap: 16px;
+        align-self: start;
+        padding: 26px;
+        border: 1px solid #dee4ff;
+        border-radius: var(--radius-md);
+        background: linear-gradient(165deg, var(--soft) 0%, #ffffff 78%);
+      }
+
+      .result-main {
+        display: grid;
+        gap: 6px;
+        padding-bottom: 18px;
+        border-bottom: 1px dashed #cfd6f3;
+      }
+
+      .result-main span {
+        color: var(--primary-dark);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+
+      .result-main strong {
+        color: #14183a;
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 800;
+        line-height: 1.15;
+        word-break: keep-all;
+      }
+
+      .result-list {
+        display: grid;
+        gap: 0;
+        margin: 0;
+      }
+
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px dashed #dde2f6;
+        color: #34394d;
+        font-size: 14.5px;
+      }
+
+      .result-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .result-row dt {
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .result-row dd {
+        margin: 0;
+        font-weight: 800;
+        text-align: right;
+      }
+
+      /* ---------- Loan explainer ---------- */
+
+      .explainer {
+        margin-top: 32px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line);
+      }
+
+      .explainer-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .explainer-head h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+      }
+
+      .explainer-head span {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      .method-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .method-card {
+        position: relative;
+        display: grid;
+        gap: 10px;
+        padding: 20px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-md);
+        background: #fbfbfe;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .method-card:hover {
+        border-color: #c7cdf0;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .method-card.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        box-shadow: 0 12px 28px rgba(54, 84, 255, 0.16);
+      }
+
+      .method-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .method-name {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #1d2238;
+      }
+
+      .method-badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        opacity: 0;
+        transform: scale(0.9);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+
+      .method-card.active .method-badge {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .method-chart {
+        width: 100%;
+        height: 56px;
+        display: block;
+      }
+
+      .method-desc {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .method-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 2px;
+      }
+
+      .method-tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
+      .method-tag.up {
+        background: var(--good-soft);
+        color: var(--good);
+      }
+
+      .method-tag.down {
+        background: var(--accent-soft);
+        color: #cf5a37;
+      }
+
+      /* ---------- Housing compare bars ---------- */
+
+      .compare-bars {
+        display: grid;
+        gap: 14px;
+        margin-top: 4px;
+      }
+
+      .compare-row {
+        display: grid;
+        gap: 6px;
+      }
+
+      .compare-row-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        color: #4a5266;
+      }
+
+      .compare-row-top b {
+        color: #14183a;
+        font-weight: 800;
+      }
+
+      .compare-track {
+        position: relative;
+        height: 12px;
+        border-radius: 999px;
+        background: #e7eaf8;
+        overflow: hidden;
+      }
+
+      .compare-fill {
+        position: absolute;
+        inset: 0;
+        width: 0%;
+        border-radius: 999px;
+        transition: width 0.4s ease;
+      }
+
+      .compare-fill.jeonse {
+        background: linear-gradient(90deg, #3654ff, #6f86ff);
+      }
+
+      .compare-fill.monthly {
+        background: linear-gradient(90deg, #ff7a59, #ffa07f);
+      }
+
+      /* ---------- Info band ---------- */
+
+      .info-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 20px;
+        align-items: center;
+        margin-top: 18px;
+        padding: 26px 32px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .info-band p {
+        max-width: 820px;
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14.5px;
+      }
+
+      #resetButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #ffffff;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease;
+        white-space: nowrap;
+      }
+
+      #resetButton:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+      }
+
+      #resetButton svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+      }
+
+      @media (max-width: 860px) {
+        .top-area,
+        .panel-heading,
+        .calculator-grid,
+        .info-band {
+          grid-template-columns: 1fr;
+        }
+
+        .tool-nav {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          border-radius: var(--radius-md);
+        }
+
+        .method-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .app-shell {
+          width: min(100% - 20px, 1120px);
+          padding-top: 16px;
+        }
+
+        .top-area {
+          padding: 30px 24px;
+        }
+
+        .tool-panel,
+        .info-band {
+          padding: 22px;
+        }
+
+        .tool-nav,
+        .inline-fields {
+          grid-template-columns: 1fr;
+        }
+
+        .nav-button {
+          justify-content: flex-start;
+          padding-left: 16px;
+        }
+
+        .lead {
+          font-size: 15px;
+        }
+
+        .info-band {
+          padding: 24px 22px;
+        }
+      }
+
+      /* ========== 가계부 스타일 ========== */
+      .budget-sub-nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 20px 0 0;
+        padding: 6px;
+        background: var(--bg);
+        border-radius: var(--radius-md);
+      }
+      .budget-sub-btn {
+        padding: 8px 18px;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .budget-sub-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(54,84,255,0.22);
+      }
+      .budget-view { display: none; }
+      .budget-view.active { display: block; animation: panel-in 0.22s ease; }
+
+      /* 요약 카드 행 */
+      .budget-summary-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 14px;
+        margin: 20px 0;
+      }
+      .bsum-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--line);
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+      .bsum-card .bsum-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+      .bsum-card .bsum-val { font-size: 22px; font-weight: 800; color: var(--ink); }
+      .bsum-card.income .bsum-val { color: var(--good); }
+      .bsum-card.expense .bsum-val { color: var(--accent); }
+      .bsum-card.balance .bsum-val { color: var(--primary); }
+
+      /* 거래 입력 */
+      .tx-form-grid {
+        display: grid;
+        grid-template-columns: 120px 1fr 1fr 1fr 1fr auto;
+        gap: 10px;
+        align-items: end;
+        padding: 16px;
+        background: var(--soft);
+        border-radius: var(--radius-md);
+        margin-bottom: 18px;
+      }
+      .tx-form-grid label { font-size: 12.5px; font-weight: 700; color: #4a5266; gap: 5px; }
+      .tx-form-grid input, .tx-form-grid select { min-height: 42px; font-size: 14px; }
+      .tx-add-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 42px; padding: 0 20px;
+        border: 0; border-radius: var(--radius-sm);
+        background: var(--primary); color: #fff;
+        font-size: 14px; font-weight: 800; cursor: pointer;
+        white-space: nowrap; transition: background 0.15s, transform 0.15s;
+      }
+      .tx-add-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+      /* 거래 목록 테이블 */
+      .tx-table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--line); }
+      .tx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .tx-table thead tr { background: var(--soft); }
+      .tx-table th { padding: 11px 14px; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+      .tx-table td { padding: 11px 14px; border-bottom: 1px dashed var(--line); vertical-align: middle; }
+      .tx-table tr:last-child td { border-bottom: 0; }
+      .tx-table tr:hover td { background: #f9faff; }
+      .tx-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .tx-badge.income { background: var(--good-soft); color: var(--good); }
+      .tx-badge.expense { background: var(--accent-soft); color: #cf5a37; }
+      .tx-delete { border: 0; background: none; color: #c5c9d8; cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; transition: color 0.15s, background 0.15s; }
+      .tx-delete:hover { color: #cf5a37; background: var(--accent-soft); }
+      .tx-img-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); }
+      .tx-no-img { color: #ccc; font-size: 12px; }
+
+      /* 차트 영역 */
+      .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 4px; }
+      .chart-box { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+      .chart-box h3 { margin: 0 0 16px; font-size: 15px; font-weight: 800; }
+      .chart-canvas-wrap { position: relative; height: 220px; }
+
+      /* 목표/예산 */
+      .goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+      .goal-card { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+      .goal-card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; }
+      .goal-row { display: flex; gap: 10px; align-items: end; margin-bottom: 12px; }
+      .goal-row label { flex: 1; }
+      .goal-row label input { min-height: 42px; font-size: 14px; }
+      .goal-set-btn {
+        min-height: 42px; padding: 0 16px; border: 0;
+        border-radius: var(--radius-sm); background: var(--good); color: #fff;
+        font-size: 13.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+        transition: background 0.15s;
+      }
+      .goal-set-btn:hover { background: #189060; }
+      .goal-progress-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+      .goal-track { height: 10px; border-radius: 999px; background: #e7eaf8; overflow: hidden; margin-bottom: 8px; }
+      .goal-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--good), #34d399); transition: width 0.5s ease; }
+      .goal-fill.over { background: linear-gradient(90deg, var(--accent), #ffa07f); }
+      .budget-cat-rows { display: grid; gap: 8px; margin-top: 10px; }
+      .budget-cat-row { display: grid; grid-template-columns: 1fr 120px 100px auto; gap: 8px; align-items: center; font-size: 13.5px; }
+      .budget-cat-row input { min-height: 38px; }
+      .budget-cat-pct { font-weight: 800; font-size: 13px; }
+      .budget-cat-pct.ok { color: var(--good); }
+      .budget-cat-pct.warn { color: var(--accent); }
+      .cat-del-btn { border: 0; background: none; cursor: pointer; color: #c5c9d8; font-size: 16px; transition: color 0.15s; }
+      .cat-del-btn:hover { color: #cf5a37; }
+
+      /* 통계 */
+      .stat-period-row { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+      .stat-period-row label { font-size: 13.5px; font-weight: 700; color: #4a5266; }
+      .stat-period-row select, .stat-period-row input { min-height: 40px; width: auto; font-size: 14px; padding: 0 12px; }
+      .stat-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .stat-table th { padding: 10px 12px; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--muted); background: var(--soft); border-bottom: 1px solid var(--line); }
+      .stat-table td { padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+      .stat-table tr:last-child td { border-bottom: 0; }
+
+      /* 영수증 갤러리 */
+      .receipt-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 8px; }
+      .receipt-card { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: #fff; cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
+      .receipt-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+      .receipt-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+      .receipt-card-info { padding: 8px 10px; }
+      .receipt-card-date { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+      .receipt-card-note { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      /* 모달 */
+      .modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000;
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+        animation: fadein 0.18s ease;
+      }
+      @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+      .modal-box {
+        background: #fff; border-radius: var(--radius-lg); max-width: 480px; width: 100%;
+        padding: 28px; box-shadow: var(--shadow-lg); position: relative;
+      }
+      .modal-box img { width: 100%; border-radius: var(--radius-sm); margin-top: 12px; }
+      .modal-close { position: absolute; top: 16px; right: 18px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+      .modal-close:hover { color: var(--ink); }
+
+      /* 다운로드 버튼들 */
+      .export-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .export-btn {
+        display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px;
+        border: 0; border-radius: 999px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-btn.excel { background: #1d6f42; color: #fff; }
+      .export-btn.excel:hover { background: #155234; }
+      .export-btn.pdf { background: var(--accent); color: #fff; }
+      .export-btn.pdf:hover { background: #e06845; }
+      .export-btn svg { width: 16px; height: 16px; stroke: currentColor; }
+
+      /* 월별 달력 선택 */
+      .month-nav { display: flex; align-items: center; gap: 12px; }
+      .month-nav button { border: 0; background: var(--soft); border-radius: 50%; width: 34px; height: 34px; min-width: 34px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
+      .month-nav button:hover { background: var(--primary-soft); }
+      .month-nav span { font-size: 16px; font-weight: 800; min-width: 130px; text-align: center; white-space: nowrap; }
+
+      /* 영수증 파일 선택 커스텀 버튼 */
+      .receipt-file-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 42px; padding: 0 14px;
+        border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+        background: #fbfbfe; color: #4a5266; font-size: 13.5px; font-weight: 700;
+        cursor: pointer; white-space: nowrap; width: 100%;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .receipt-file-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+      .receipt-file-btn svg { flex-shrink: 0; }
+
+      /* 영수증 미리보기 */
+      .receipt-preview-wrap {
+        display: none; align-items: center; gap: 10px;
+        margin-top: 8px; padding: 8px 10px;
+        background: var(--soft); border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+      }
+      .receipt-preview-wrap.show { display: flex; }
+      .receipt-preview-img { height: 64px; width: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; flex-shrink: 0; }
+      .receipt-preview-name { font-size: 12.5px; font-weight: 700; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .receipt-preview-clear { border: 0; background: #ef4444; color: #fff; border-radius: 50%; width: 20px; height: 20px; min-width: 20px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0; flex-shrink: 0; }
+
+      @media (max-width: 860px) {
+        .budget-summary-row { grid-template-columns: repeat(2, 1fr); }
+        .chart-grid, .goal-grid { grid-template-columns: 1fr; }
+        .tx-form-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 560px) {
+        .budget-summary-row { grid-template-columns: 1fr 1fr; }
+        .tx-form-grid { grid-template-columns: 1fr; }
+        .budget-cat-row { grid-template-columns: 1fr 1fr; }
+      }
+
+      /* ========== 가계부 타입 스위처 ========== */
+      .budget-type-switcher {
+        display: flex; gap: 8px; margin: 20px 0 0; padding: 6px;
+        background: var(--bg); border-radius: var(--radius-md); border: 1px solid var(--line);
+      }
+      .budget-type-btn {
+        flex: 1; padding: 11px 20px; border: 0; border-radius: var(--radius-sm);
+        background: transparent; color: var(--muted); font-size: 14px; font-weight: 700;
+        cursor: pointer; transition: all 0.2s;
+      }
+      .budget-type-btn.active {
+        background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(54,84,255,0.25);
+      }
+      .budget-type-content { display: none; }
+      .budget-type-content.active { display: block; animation: panel-in 0.22s ease; }
+
+      /* ========== 사업용 서브탭 ========== */
+      .biz-sub-btn {
+        padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 999px;
+        background: #fff; color: var(--muted); font-size: 13.5px; font-weight: 700;
+        cursor: pointer; transition: all 0.15s;
+      }
+      .biz-sub-btn.active {
+        background: var(--primary); border-color: var(--primary); color: #fff;
+        box-shadow: 0 6px 18px rgba(54,84,255,0.22);
+      }
+      .biz-view { display: none; }
+      .biz-view.active { display: block; animation: panel-in 0.22s ease; }
+
+      /* ========== 도움말 버튼 & 모달 ========== */
+      .help-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 20px; height: 20px; border-radius: 50%;
+        border: 1.5px solid var(--primary); background: transparent; color: var(--primary);
+        font-size: 11px; font-weight: 800; cursor: pointer; margin-left: 4px;
+        vertical-align: middle; transition: all 0.15s; flex-shrink: 0; line-height: 1; padding: 0;
+      }
+      .help-btn:hover { background: var(--primary); color: #fff; }
+      .label-with-help { display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: #4a5266; }
+      .help-modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 2000;
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+        animation: fadein 0.18s ease;
+      }
+      .help-modal-box {
+        background: #fff; border-radius: var(--radius-lg); max-width: 460px; width: 100%;
+        padding: 30px; box-shadow: var(--shadow-lg); position: relative; animation: panel-in 0.2s ease;
+      }
+      .help-modal-title {
+        font-size: 17px; font-weight: 800; color: var(--ink);
+        margin: 0 0 12px; display: flex; align-items: center; gap: 10px;
+      }
+      .help-modal-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--primary); color: #fff; font-size: 14px; font-weight: 800; flex-shrink: 0;
+      }
+      .help-modal-desc {
+        font-size: 14.5px; color: #4a5266; line-height: 1.75; margin: 0 0 14px;
+        border-left: 3px solid var(--primary); padding-left: 12px;
+      }
+      .help-modal-usage {
+        font-size: 13.5px; color: #555; line-height: 1.75; background: var(--soft);
+        border-radius: var(--radius-sm); padding: 14px 16px; margin: 0;
+        white-space: pre-wrap; font-family: inherit;
+      }
+      .help-modal-close {
+        position: absolute; top: 14px; right: 16px; border: 0; background: none;
+        font-size: 24px; cursor: pointer; color: var(--muted); line-height: 1; transition: color 0.15s;
+      }
+      .help-modal-close:hover { color: var(--ink); }
+
+      /* ========== 사업용 레이아웃 ========== */
+      .biz-section-title { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: var(--ink); margin: 0 0 14px; }
+      .biz-tx-form {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        padding: 18px; background: var(--soft); border-radius: var(--radius-md); margin-bottom: 18px;
+      }
+      .biz-tx-form label { font-size: 12.5px; font-weight: 700; color: #4a5266; gap: 5px; display: grid; }
+      .biz-tx-form input, .biz-tx-form select { min-height: 42px; font-size: 14px; }
+      .biz-form-row-full { grid-column: 1 / -1; }
+      .biz-summary-row {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0;
+      }
+      .biz-sum-card { padding: 16px 18px; border-radius: var(--radius-md); border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow-sm); }
+      .biz-sum-card .bsum-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+      .biz-sum-card .bsum-val { font-size: 20px; font-weight: 800; }
+      .biz-sum-card.sale .bsum-val { color: var(--good); }
+      .biz-sum-card.buy .bsum-val { color: var(--accent); }
+      .biz-sum-card.profit .bsum-val { color: var(--primary); }
+      .pay-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--soft); color: var(--primary); }
+
+      /* 손익계산서 */
+      .pl-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .pl-table tr td { padding: 11px 18px; border-bottom: 1px solid var(--line); }
+      .pl-table tr:last-child td { border-bottom: 0; }
+      .pl-section-row td { background: var(--soft); font-weight: 800; font-size: 13px; color: var(--primary); }
+      .pl-subtotal-row td { font-weight: 800; background: #f9faff; }
+      .pl-total-row td { background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; }
+
+      /* 부가세 */
+      .vat-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+      .vat-card { padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--line); background: #fff; text-align: center; }
+      .vat-card .vat-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+      .vat-card .vat-val { font-size: 24px; font-weight: 800; }
+      .vat-card.sale .vat-val { color: var(--good); }
+      .vat-card.buy .vat-val { color: var(--accent); }
+      .vat-card.pay .vat-val { color: var(--primary); }
+
+      /* 거래처 */
+      .client-form {
+        display: grid; grid-template-columns: 1fr 1fr 120px 1fr auto;
+        gap: 10px; align-items: end; padding: 16px;
+        background: var(--soft); border-radius: var(--radius-md); margin-bottom: 16px;
+      }
+      .client-form label { font-size: 12.5px; font-weight: 700; color: #4a5266; gap: 5px; display: grid; }
+      .client-form input, .client-form select { min-height: 42px; font-size: 14px; }
+      .client-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .client-table th { padding: 10px 14px; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--muted); background: var(--soft); border-bottom: 1px solid var(--line); }
+      .client-table td { padding: 10px 14px; border-bottom: 1px dashed var(--line); }
+      .client-table tr:last-child td { border-bottom: 0; }
+      .client-type-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .client-type-badge.sale { background: var(--good-soft); color: var(--good); }
+      .client-type-badge.buy { background: var(--accent-soft); color: #cf5a37; }
+
+      @media (max-width: 860px) {
+        .biz-tx-form { grid-template-columns: 1fr 1fr; }
+        .vat-summary { grid-template-columns: 1fr; }
+        .biz-summary-row { grid-template-columns: repeat(2, 1fr); }
+        .client-form { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 560px) {
+        .biz-tx-form { grid-template-columns: 1fr; }
+        .biz-summary-row { grid-template-columns: 1fr 1fr; }
+        .client-form { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="top-area">
+        <div>
+          <p class="eyebrow">생활 돈 계산기</p>
+          <h1>월급, 퇴직금, 대출, 주거비 계산을 한곳에서</h1>
+          <p class="lead">
+            필요한 금액을 입력하면 월 실수령액, 예상 퇴직금, 대출 납입액, 전세와 월세 부담을 바로 비교할 수 있습니다.
+          </p>
+        </div>
+        <div class="summary-card" aria-label="제공 계산기">
+          <strong>5개 도구</strong>
+          <span>실수령액 · 퇴직금 · 대출 · 주거비 · 가계부</span>
+        </div>
+      </header>
+
+      <nav class="tool-nav" aria-label="계산기 선택">
+        <button class="nav-button active" data-target="salary">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.4"/><path d="M2.5 10h19"/><circle cx="16.5" cy="14" r="1.3" fill="currentColor" stroke="none"/></svg>
+          연봉 실수령액
+        </button>
+        <button class="nav-button" data-target="severance">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11.5" rx="2.2"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+          퇴직금
+        </button>
+        <button class="nav-button" data-target="loan">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/><path d="M18 6 6 18"/></svg>
+          대출 이자
+        </button>
+        <button class="nav-button" data-target="housing">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H10v-5.5h4V20h3.5a1 1 0 0 0 1-1v-9"/></svg>
+          전세 VS 월세
+        </button>
+        <button class="nav-button" data-target="budget">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path d="M7 11h10M7 15h4"/><circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>
+          가계부
+        </button>
+      </nav>
+
+      <section class="tool-panel active" id="salary">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Salary</p>
+            <h2>연봉 실수령액 계산</h2>
+          </div>
+          <p>연봉에서 4대보험과 예상 세금을 제외한 월 실수령액을 계산합니다.</p>
+        </div>
+
+        <div class="calculator-grid">
+          <form class="form-area">
+            <label>
+              연봉
+              <input type="number" id="annualSalary" min="0" step="100000" value="36000000" />
+            </label>
+            <label>
+              비과세 월 식대
+              <input type="number" id="taxFreeMonthly" min="0" step="10000" value="200000" />
+            </label>
+            <label>
+              부양가족 수
+              <input type="number" id="dependents" min="1" max="10" step="1" value="1" />
+            </label>
+            <div class="inline-fields">
+              <label>
+                국민연금 %
+                <input type="number" id="pensionRate" min="0" step="0.001" value="4.5" />
+              </label>
+              <label>
+                건강보험 %
+                <input type="number" id="healthRate" min="0" step="0.001" value="3.545" />
+              </label>
+            </div>
+            <div class="inline-fields">
+              <label>
+                장기요양 %
+                <input type="number" id="careRate" min="0" step="0.001" value="12.95" />
+              </label>
+              <label>
+                고용보험 %
+                <input type="number" id="employmentRate" min="0" step="0.001" value="0.9" />
+              </label>
+            </div>
+          </form>
+
+          <aside class="result-area">
+            <div class="result-main">
+              <span>예상 월 실수령액</span>
+              <strong id="salaryNetMonthly">0원</strong>
+            </div>
+            <dl class="result-list" id="salaryBreakdown"></dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="tool-panel" id="severance">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Severance</p>
+            <h2>퇴직금 계산</h2>
+          </div>
+          <p>평균임금과 근속기간을 기준으로 예상 퇴직금을 계산합니다.</p>
+        </div>
+
+        <div class="calculator-grid">
+          <form class="form-area">
+            <label>
+              최근 3개월 월평균 임금
+              <input type="number" id="averageMonthlyWage" min="0" step="10000" value="3000000" />
+            </label>
+            <div class="inline-fields">
+              <label>
+                근속 연수
+                <input type="number" id="workYears" min="0" step="1" value="3" />
+              </label>
+              <label>
+                추가 개월
+                <input type="number" id="workMonths" min="0" max="11" step="1" value="0" />
+              </label>
+            </div>
+            <label>
+              미사용 연차수당 등 추가 평균임금
+              <input type="number" id="extraAveragePay" min="0" step="10000" value="0" />
+            </label>
+          </form>
+
+          <aside class="result-area">
+            <div class="result-main">
+              <span>예상 퇴직금</span>
+              <strong id="severanceTotal">0원</strong>
+            </div>
+            <dl class="result-list" id="severanceBreakdown"></dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="tool-panel" id="loan">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Loan</p>
+            <h2>대출 이자 계산</h2>
+          </div>
+          <p>상환 방식별 첫 달 납입액, 총 납입액, 총 이자를 계산합니다.</p>
+        </div>
+
+        <div class="calculator-grid">
+          <form class="form-area">
+            <label>
+              대출금
+              <input type="number" id="loanAmount" min="0" step="100000" value="100000000" />
+            </label>
+            <div class="inline-fields">
+              <label>
+                연 이자율 %
+                <input type="number" id="loanRate" min="0" step="0.01" value="4.2" />
+              </label>
+              <label>
+                기간 개월
+                <input type="number" id="loanMonths" min="1" step="1" value="360" />
+              </label>
+            </div>
+            <label>
+              상환 방식
+              <select id="loanType">
+                <option value="annuity">원리금균등</option>
+                <option value="principal">원금균등</option>
+                <option value="bullet">만기일시</option>
+              </select>
+            </label>
+          </form>
+
+          <aside class="result-area">
+            <div class="result-main">
+              <span>첫 달 예상 납입액</span>
+              <strong id="loanMonthly">0원</strong>
+            </div>
+            <dl class="result-list" id="loanBreakdown"></dl>
+          </aside>
+        </div>
+
+        <div class="explainer">
+          <div class="explainer-head">
+            <h3>상환 방식 한눈에 보기</h3>
+            <span>카드를 누르면 위 계산기에 바로 적용돼요</span>
+          </div>
+          <div class="method-grid">
+            <button type="button" class="method-card" data-type="annuity">
+              <div class="method-top">
+                <span class="method-name">원리금균등</span>
+                <span class="method-badge">선택됨</span>
+              </div>
+              <svg class="method-chart" viewBox="0 0 120 48" preserveAspectRatio="none">
+                <polygon points="8,14 112,14 112,40 8,40" fill="#eaefff" />
+                <polygon points="8,14 112,14 112,36 8,22" fill="#3654ff" opacity="0.28" />
+                <path d="M8,14 H112" stroke="#3654ff" stroke-width="2" fill="none" />
+                <path d="M8,22 L112,36" stroke="#1d2238" stroke-width="1.6" stroke-dasharray="3 3" fill="none" />
+              </svg>
+              <p class="method-desc">매달 같은 금액을 납입해요. 초반엔 이자 비중이 크고, 후반으로 갈수록 원금 비중이 커집니다.</p>
+              <div class="method-tags">
+                <span class="method-tag up">예산 관리 쉬움</span>
+                <span class="method-tag down">총이자 중간</span>
+              </div>
+            </button>
+
+            <button type="button" class="method-card" data-type="principal">
+              <div class="method-top">
+                <span class="method-name">원금균등</span>
+                <span class="method-badge">선택됨</span>
+              </div>
+              <svg class="method-chart" viewBox="0 0 120 48" preserveAspectRatio="none">
+                <polygon points="8,10 112,34 112,40 8,40" fill="#eaefff" />
+                <path d="M8,10 L112,34" stroke="#3654ff" stroke-width="2" fill="none" />
+                <path d="M8,36 H112" stroke="#1d2238" stroke-width="1.6" stroke-dasharray="3 3" fill="none" />
+              </svg>
+              <p class="method-desc">매달 갚는 원금은 동일하고, 이자가 점점 줄어 매달 납입액이 꾸준히 감소해요.</p>
+              <div class="method-tags">
+                <span class="method-tag up">총이자 가장 적음</span>
+                <span class="method-tag down">초반 부담 큼</span>
+              </div>
+            </button>
+
+            <button type="button" class="method-card" data-type="bullet">
+              <div class="method-top">
+                <span class="method-name">만기일시</span>
+                <span class="method-badge">선택됨</span>
+              </div>
+              <svg class="method-chart" viewBox="0 0 120 48" preserveAspectRatio="none">
+                <polygon points="8,38 100,38 100,8 112,8 112,40 8,40" fill="#fff0ea" />
+                <path d="M8,38 H100 V8 H112" stroke="#ff7a59" stroke-width="2" fill="none" stroke-linejoin="round" />
+              </svg>
+              <p class="method-desc">매달 이자만 내고, 만기에 원금 전체를 한 번에 갚아요. 평소엔 가볍지만 만기에 큰 목돈이 필요해요.</p>
+              <div class="method-tags">
+                <span class="method-tag up">초반 부담 가장 적음</span>
+                <span class="method-tag down">총이자 가장 많음</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tool-panel" id="housing">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Housing</p>
+            <h2>전세 VS 월세 비교</h2>
+          </div>
+          <p>보증금의 기회비용과 월세를 합산해 같은 기간의 총 부담을 비교합니다.</p>
+        </div>
+
+        <div class="calculator-grid">
+          <form class="form-area">
+            <div class="inline-fields">
+              <label>
+                전세 보증금
+                <input type="number" id="jeonseDeposit" min="0" step="1000000" value="200000000" />
+              </label>
+              <label>
+                월세 보증금
+                <input type="number" id="monthlyDeposit" min="0" step="1000000" value="20000000" />
+              </label>
+            </div>
+            <label>
+              월세
+              <input type="number" id="monthlyRent" min="0" step="10000" value="700000" />
+            </label>
+            <div class="inline-fields">
+              <label>
+                비교 기간 개월
+                <input type="number" id="housingMonths" min="1" step="1" value="24" />
+              </label>
+              <label>
+                예금/대출 연 이자율 %
+                <input type="number" id="opportunityRate" min="0" step="0.01" value="3.5" />
+              </label>
+            </div>
+          </form>
+
+          <aside class="result-area">
+            <div class="result-main">
+              <span>더 유리한 선택</span>
+              <strong id="housingWinner">-</strong>
+            </div>
+            <div class="compare-bars">
+              <div class="compare-row">
+                <div class="compare-row-top"><span>전세 기회비용</span> <b id="housingBarJeonseLabel">0원</b></div>
+                <div class="compare-track"><div class="compare-fill jeonse" id="housingBarJeonse"></div></div>
+              </div>
+              <div class="compare-row">
+                <div class="compare-row-top"><span>월세 총 부담</span> <b id="housingBarMonthlyLabel">0원</b></div>
+                <div class="compare-track"><div class="compare-fill monthly" id="housingBarMonthly"></div></div>
+              </div>
+            </div>
+            <dl class="result-list" id="housingBreakdown"></dl>
+          </aside>
+        </div>
+      </section>
+
+
+      <!-- ============ 가계부 패널 ============ -->
+      <section class="tool-panel" id="budget">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Budget</p>
+            <h2>스마트 가계부</h2>
+          </div>
+          <p>일반 가계부와 사업/회사용 가계부를 한곳에서. 수입·지출, 손익계산, 부가세, 거래처 관리까지.</p>
+        </div>
+
+        <!-- 가계부 타입 스위처 -->
+        <div class="budget-type-switcher">
+          <button class="budget-type-btn active" data-btype="btc-personal">🏠 일반 가계부</button>
+          <button class="budget-type-btn" data-btype="btc-business">🏢 사업/회사용 가계부</button>
+        </div>
+
+        <!-- ===== 일반 가계부 ===== -->
+        <div class="budget-type-content active" id="btc-personal">
+        <nav class="budget-sub-nav">
+          <button class="budget-sub-btn active" data-bview="bv-record">📒 기록</button>
+          <button class="budget-sub-btn" data-bview="bv-monthly">📅 월별 통계</button>
+          <button class="budget-sub-btn" data-bview="bv-yearly">📆 연별 통계</button>
+          <button class="budget-sub-btn" data-bview="bv-chart">📊 차트</button>
+          <button class="budget-sub-btn" data-bview="bv-goal">🎯 목표·예산</button>
+          <button class="budget-sub-btn" data-bview="bv-receipt">🧾 영수증</button>
+        </nav>
+
+        <!-- 기록 뷰 -->
+        <div class="budget-view active" id="bv-record">
+          <div class="budget-summary-row">
+            <div class="bsum-card income"><div class="bsum-label">이번 달 수입</div><div class="bsum-val" id="bMonthIncome">₩0</div></div>
+            <div class="bsum-card expense"><div class="bsum-label">이번 달 지출</div><div class="bsum-val" id="bMonthExpense">₩0</div></div>
+            <div class="bsum-card balance"><div class="bsum-label">이번 달 잔액</div><div class="bsum-val" id="bMonthBalance">₩0</div></div>
+            <div class="bsum-card"><div class="bsum-label">총 거래 건수</div><div class="bsum-val" id="bTotalCount">0건</div></div>
+          </div>
+          <div class="tx-form-grid">
+            <label>유형<select id="txType"><option value="expense">지출</option><option value="income">수입</option></select></label>
+            <label>날짜<input type="date" id="txDate" /></label>
+            <label>카테고리<select id="txCat"></select></label>
+            <label>금액 (원)<input type="number" id="txAmount" placeholder="0" min="0" step="1000" /></label>
+            <label>메모<input type="text" id="txMemo" placeholder="메모 입력" /></label>
+            <label>비고<input type="text" id="txNote" placeholder="비고 입력" /></label>
+            <label>영수증
+              <button type="button" class="receipt-file-btn" onclick="document.getElementById('txReceipt').click()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;stroke:currentColor;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                사진 선택
+              </button>
+              <input type="file" id="txReceipt" accept="image/*" style="display:none;" />
+            </label>
+            <button class="tx-add-btn" id="txAddBtn" style="align-self:end;">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;stroke:currentColor;"><path d="M12 5v14M5 12h14"/></svg>추가
+            </button>
+          </div>
+          <div id="txReceiptPreview" class="receipt-preview-wrap">
+            <img id="txReceiptImg" class="receipt-preview-img" alt="영수증 미리보기" onclick="openTxReceiptPreviewModal()" />
+            <span class="receipt-preview-name" id="txReceiptName"></span>
+            <button type="button" class="receipt-preview-clear" onclick="clearTxReceipt()">×</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+            <div class="month-nav">
+              <button id="bPrevMonth">&#8249;</button>
+              <span id="bCurrentMonth"></span>
+              <button id="bNextMonth">&#8250;</button>
+            </div>
+            <select id="txFilterType" style="min-height:36px;width:auto;font-size:13.5px;padding:0 36px 0 10px;">
+              <option value="all">전체</option><option value="income">수입만</option><option value="expense">지출만</option>
+            </select>
+            <select id="txFilterCat" style="min-height:36px;width:auto;font-size:13.5px;padding:0 36px 0 10px;">
+              <option value="all">전체 카테고리</option>
+            </select>
+          </div>
+          <div class="tx-table-wrap">
+            <table class="tx-table">
+              <thead><tr><th>날짜</th><th>유형</th><th>카테고리</th><th>소분류</th><th>금액</th><th>메모</th><th>비고</th><th>영수증</th><th></th></tr></thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+          <div class="export-row">
+            <button class="export-btn excel" id="exportExcel">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+              엑셀 다운로드
+            </button>
+            <button class="export-btn pdf" id="exportPDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              PDF 저장·출력
+            </button>
+          </div>
+        </div>
+
+        <!-- 월별 통계 -->
+        <div class="budget-view" id="bv-monthly">
+          <div class="stat-period-row">
+            <label>연도 <select id="statYear" style="width:100px;"></select></label>
+            <label>월 <select id="statMonth" style="width:80px;">
+              <option value="all">전체</option>
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+            </select></label>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="stat-table" id="monthlyStatTable">
+              <thead><tr><th>월</th><th>수입</th><th>지출</th><th>잔액</th><th>저축률</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="export-row">
+            <button class="export-btn excel" id="exportMonthlyExcel">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>월별 통계 엑셀
+            </button>
+            <button class="export-btn pdf" id="exportMonthlyPDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>월별 통계 PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- 연별 통계 -->
+        <div class="budget-view" id="bv-yearly">
+          <div style="overflow-x:auto;">
+            <table class="stat-table" id="yearlyStatTable">
+              <thead><tr><th>연도</th><th>수입 합계</th><th>지출 합계</th><th>잔액</th><th>평균 월저축</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="export-row">
+            <button class="export-btn excel" id="exportYearlyExcel">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>연별 통계 엑셀
+            </button>
+            <button class="export-btn pdf" id="exportYearlyPDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>연별 통계 PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- 차트 -->
+        <div class="budget-view" id="bv-chart">
+          <div class="stat-period-row" style="margin-bottom:16px;">
+            <label>연도 <select id="chartYear" style="width:100px;"></select></label>
+            <label>월 <select id="chartMonth" style="width:80px;">
+              <option value="all">전체</option>
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+            </select></label>
+          </div>
+          <div class="chart-grid">
+            <div class="chart-box"><h3>월별 수입 vs 지출</h3><div class="chart-canvas-wrap"><canvas id="chartMonthlyBar"></canvas></div></div>
+            <div class="chart-box"><h3>지출 카테고리 비중</h3><div class="chart-canvas-wrap"><canvas id="chartCatPie"></canvas></div></div>
+            <div class="chart-box"><h3>월별 잔액 추이</h3><div class="chart-canvas-wrap"><canvas id="chartBalanceLine"></canvas></div></div>
+            <div class="chart-box"><h3>카테고리별 지출 비교</h3><div class="chart-canvas-wrap"><canvas id="chartCatBar"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- 목표·예산 -->
+        <div class="budget-view" id="bv-goal">
+          <div class="goal-grid">
+            <div class="goal-card">
+              <h3>🎯 저축 목표 금액</h3>
+              <div class="goal-row">
+                <label>목표 금액 (원)<input type="number" id="goalAmount" placeholder="0" step="100000" /></label>
+                <label>목표 월<input type="month" id="goalMonth" /></label>
+                <button class="goal-set-btn" id="goalSetBtn">설정</button>
+              </div>
+              <div class="goal-progress-label">
+                <span id="goalProgressLabel">저축 목표를 설정하세요</span>
+                <span id="goalProgressPct">0%</span>
+              </div>
+              <div class="goal-track"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="goalDesc"></div>
+            </div>
+            <div class="goal-card">
+              <h3>💰 카테고리 예산 설정</h3>
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <select id="budgetCatSelect" style="min-height:38px;flex:1;font-size:13.5px;"></select>
+                <input type="number" id="budgetCatAmount" placeholder="예산(원)" style="min-height:38px;flex:1;font-size:13.5px;" />
+                <button class="goal-set-btn" id="budgetCatAddBtn">추가</button>
+              </div>
+              <div class="budget-cat-rows" id="budgetCatList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 영수증 -->
+        <div class="budget-view" id="bv-receipt">
+          <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">거래 기록에 첨부된 영수증을 날짜별로 확인할 수 있습니다.</p>
+          <div class="stat-period-row">
+            <label>연도 <select id="receiptYear" style="width:100px;"></select></label>
+            <label>월 <select id="receiptMonth" style="width:80px;">
+              <option value="all">전체</option>
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+            </select></label>
+          </div>
+          <div class="receipt-gallery" id="receiptGallery">
+            <p style="color:var(--muted);font-size:14px;">영수증이 없습니다. 거래 기록 시 영수증을 첨부해보세요.</p>
+          </div>
+        </div>
+        </div><!-- /btc-personal -->
+
+        <!-- ===== 사업/회사용 가계부 ===== -->
+        <div class="budget-type-content" id="btc-business">
+          <nav class="budget-sub-nav" style="margin-top:20px;">
+            <button class="biz-sub-btn active" data-bzview="bzv-record">📋 거래기록</button>
+            <button class="biz-sub-btn" data-bzview="bzv-pl">📊 손익계산서</button>
+            <button class="biz-sub-btn" data-bzview="bzv-vat">💰 부가세</button>
+            <button class="biz-sub-btn" data-bzview="bzv-client">🏢 거래처</button>
+            <button class="biz-sub-btn" data-bzview="bzv-chart">📈 차트</button>
+          </nav>
+
+          <!-- 거래기록 뷰 -->
+          <div class="biz-view active" id="bzv-record">
+            <div class="biz-summary-row">
+              <div class="biz-sum-card sale"><div class="bsum-label">이번 달 매출</div><div class="bsum-val" id="bzMonthSale">₩0</div></div>
+              <div class="biz-sum-card buy"><div class="bsum-label">이번 달 매입·경비</div><div class="bsum-val" id="bzMonthBuy">₩0</div></div>
+              <div class="biz-sum-card profit"><div class="bsum-label">이번 달 순이익</div><div class="bsum-val" id="bzMonthProfit">₩0</div></div>
+              <div class="biz-sum-card"><div class="bsum-label">외상 미수금</div><div class="bsum-val" id="bzReceivable" style="color:var(--accent);">₩0</div></div>
+            </div>
+            <div class="biz-tx-form">
+              <label>
+                <div class="label-with-help">유형 <button class="help-btn" onclick="showHelp('biz-type')">?</button></div>
+                <select id="bzType"><option value="sale">매출</option><option value="buy">매입</option><option value="expense">경비</option></select>
+              </label>
+              <label>날짜<input type="date" id="bzDate" /></label>
+              <label>
+                <div class="label-with-help">거래처 <button class="help-btn" onclick="showHelp('biz-client')">?</button></div>
+                <input type="text" id="bzClient" placeholder="거래처명" list="bzClientList" />
+                <datalist id="bzClientList"></datalist>
+              </label>
+              <label>
+                <div class="label-with-help">계정과목 <button class="help-btn" onclick="showHelp('biz-account')">?</button></div>
+                <select id="bzAccount"></select>
+              </label>
+              <label>
+                <div class="label-with-help">공급가액 <button class="help-btn" onclick="showHelp('biz-supply')">?</button></div>
+                <input type="number" id="bzSupply" placeholder="0" min="0" step="1000" />
+              </label>
+              <label>
+                <div class="label-with-help">부가세(VAT) <button class="help-btn" onclick="showHelp('biz-vat')">?</button></div>
+                <input type="number" id="bzVat" placeholder="자동계산(10%)" min="0" step="100" />
+              </label>
+              <label>합계금액<input type="number" id="bzTotal" placeholder="자동계산" readonly style="background:#f3f4fb;color:var(--primary);font-weight:800;" /></label>
+              <label>
+                <div class="label-with-help">결제방법 <button class="help-btn" onclick="showHelp('biz-payment')">?</button></div>
+                <select id="bzPayment">
+                  <option value="계좌이체">계좌이체</option>
+                  <option value="카드">카드</option>
+                  <option value="현금">현금</option>
+                  <option value="어음">어음</option>
+                  <option value="외상">외상(미수/미지급)</option>
+                </select>
+              </label>
+              <label>
+                <div class="label-with-help">세금계산서 <button class="help-btn" onclick="showHelp('biz-invoice')">?</button></div>
+                <select id="bzInvoice">
+                  <option value="없음">없음</option>
+                  <option value="발행">발행 (내가 발행)</option>
+                  <option value="수취">수취 (상대방이 발행)</option>
+                </select>
+              </label>
+              <label>메모<input type="text" id="bzMemo" placeholder="메모 입력" /></label>
+              <label>비고<input type="text" id="bzNote" placeholder="비고 입력" /></label>
+              <label>영수증
+                <button type="button" class="receipt-file-btn" onclick="document.getElementById('bzReceipt').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;stroke:currentColor;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  사진 선택
+                </button>
+                <input type="file" id="bzReceipt" accept="image/*" style="display:none;" />
+              </label>
+              <div class="biz-form-row-full">
+                <div id="bzReceiptPreview" class="receipt-preview-wrap">
+                  <img id="bzReceiptImg" class="receipt-preview-img" alt="영수증 미리보기" onclick="openBzReceiptPreviewModal()" />
+                  <span class="receipt-preview-name" id="bzReceiptName"></span>
+                  <button type="button" class="receipt-preview-clear" onclick="clearBzReceipt()">×</button>
+                </div>
+              </div>
+              <div class="biz-form-row-full" style="display:flex;justify-content:flex-end;">
+                <button class="tx-add-btn" id="bzAddBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;stroke:currentColor;"><path d="M12 5v14M5 12h14"/></svg>거래 추가
+                </button>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+              <div class="month-nav">
+                <button id="bzPrevMonth">&#8249;</button>
+                <span id="bzCurrentMonth"></span>
+                <button id="bzNextMonth">&#8250;</button>
+              </div>
+              <select id="bzFilterType" style="min-height:36px;width:auto;font-size:13.5px;padding:0 10px;">
+                <option value="all">전체</option><option value="sale">매출만</option><option value="buy">매입만</option><option value="expense">경비만</option>
+              </select>
+            </div>
+            <div class="tx-table-wrap">
+              <table class="tx-table">
+                <thead><tr><th>날짜</th><th>유형</th><th>거래처</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>합계</th><th>결제방법</th><th>세금계산서</th><th>메모</th><th>비고</th><th>영수증</th><th></th></tr></thead>
+                <tbody id="bzTableBody"></tbody>
+              </table>
+            </div>
+            <div class="export-row">
+              <button class="export-btn excel" id="bzExportExcel">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>엑셀 다운로드
+              </button>
+              <button class="export-btn pdf" id="bzExportPDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF 저장·출력
+              </button>
+            </div>
+          </div>
+
+          <!-- 손익계산서 뷰 -->
+          <div class="biz-view" id="bzv-pl">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+              <div class="biz-section-title">손익계산서 (P&amp;L) <button class="help-btn" onclick="showHelp('biz-pl')">?</button></div>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">연도 <select id="plYear" style="min-height:36px;width:100px;"></select></label>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">월 <select id="plMonth" style="min-height:36px;width:80px;">
+                <option value="all">전체</option>
+                <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+                <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+              </select></label>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="pl-table"><tbody id="plTableBody"></tbody></table>
+            </div>
+            <div class="export-row">
+              <button class="export-btn excel" id="plExportExcel"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>손익계산서 엑셀</button>
+              <button class="export-btn pdf" id="plExportPDF"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/></svg>손익계산서 PDF</button>
+            </div>
+          </div>
+
+          <!-- 부가세 뷰 -->
+          <div class="biz-view" id="bzv-vat">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+              <div class="biz-section-title">부가가치세 신고 계산 <button class="help-btn" onclick="showHelp('biz-vat-full')">?</button></div>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">연도 <select id="vatYear" style="min-height:36px;width:100px;"></select></label>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">과세기간 <select id="vatPeriod" style="min-height:36px;width:140px;">
+                <option value="1">1기 (1월~6월)</option><option value="2">2기 (7월~12월)</option><option value="all">전체</option>
+              </select></label>
+            </div>
+            <div class="vat-summary">
+              <div class="vat-card sale">
+                <div class="vat-label">매출세액 <button class="help-btn" onclick="showHelp('biz-vat-sale')">?</button></div>
+                <div class="vat-val" id="vatSaleAmt">₩0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">과세 매출의 부가세 합계</div>
+              </div>
+              <div class="vat-card buy">
+                <div class="vat-label">매입세액 <button class="help-btn" onclick="showHelp('biz-vat-buy')">?</button></div>
+                <div class="vat-val" id="vatBuyAmt">₩0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">세금계산서 수취분만 공제</div>
+              </div>
+              <div class="vat-card pay">
+                <div class="vat-label">납부(환급)세액 <button class="help-btn" onclick="showHelp('biz-vat-pay')">?</button></div>
+                <div class="vat-val" id="vatPayAmt">₩0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="vatPayDesc">매출세액 − 매입세액</div>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="stat-table" id="vatDetailTable">
+                <thead><tr><th>날짜</th><th>유형</th><th>거래처</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>세금계산서</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 거래처 뷰 -->
+          <div class="biz-view" id="bzv-client">
+            <div class="biz-section-title">거래처 관리 <button class="help-btn" onclick="showHelp('biz-client-mgmt')">?</button></div>
+            <div class="client-form">
+              <label>거래처명 <input type="text" id="clientName" placeholder="홍길동 상사" /></label>
+              <label>사업자등록번호 <input type="text" id="clientBizNo" placeholder="000-00-00000" /></label>
+              <label>유형 <select id="clientType"><option value="매출처">매출처</option><option value="매입처">매입처</option><option value="양방향">양방향</option></select></label>
+              <label>연락처 <input type="text" id="clientContact" placeholder="010-0000-0000" /></label>
+              <button class="tx-add-btn" id="clientAddBtn" style="align-self:end;">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;stroke:currentColor;"><path d="M12 5v14M5 12h14"/></svg>추가
+              </button>
+            </div>
+            <div class="tx-table-wrap">
+              <table class="client-table">
+                <thead><tr><th>거래처명</th><th>사업자번호</th><th>유형</th><th>연락처</th><th>총 거래액</th><th></th></tr></thead>
+                <tbody id="clientTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 차트 뷰 -->
+          <div class="biz-view" id="bzv-chart">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap;">
+              <div class="biz-section-title">사업 현황 차트</div>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">연도 <select id="bzChartYear" style="min-height:36px;width:100px;"></select></label>
+            </div>
+            <div class="chart-grid">
+              <div class="chart-box"><h3>월별 매출 vs 매입·경비</h3><div class="chart-canvas-wrap"><canvas id="bzChartBar"></canvas></div></div>
+              <div class="chart-box"><h3>계정과목별 비용 비중</h3><div class="chart-canvas-wrap"><canvas id="bzChartPie"></canvas></div></div>
+              <div class="chart-box"><h3>월별 순이익 추이</h3><div class="chart-canvas-wrap"><canvas id="bzChartLine"></canvas></div></div>
+              <div class="chart-box"><h3>거래처별 매출 TOP 10</h3><div class="chart-canvas-wrap"><canvas id="bzChartClientBar"></canvas></div></div>
+            </div>
+          </div>
+        </div><!-- /btc-business -->
+
+      </section>
+      <!-- ============ /가계부 패널 ============ -->
+
+      <section class="info-band" aria-label="계산 안내">
+        <div>
+          <h2>계산 안내</h2>
+          <p>
+            생활비 계획을 위한 간편 계산기입니다. 실제 세금, 보험료, 대출 조건, 임대차 조건은 개인 상황과 적용 시점에
+            따라 달라질 수 있으므로 입력값을 조정해 확인하세요.
+          </p>
+        </div>
+        <button id="resetButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 19 14"/><path d="M20 5v6h-6"/></svg>
+          기본값으로 재계산
+        </button>
+      </section>
+    </main>
+
+    <script>
+      const won = new Intl.NumberFormat("ko-KR", {
+        style: "currency",
+        currency: "KRW",
+        maximumFractionDigits: 0,
+      });
+
+      const number = (id) => Number(document.getElementById(id).value || 0);
+      const formatWon = (value) => won.format(Math.round(value));
+
+      const setRows = (targetId, rows) => {
+        const target = document.getElementById(targetId);
+        target.innerHTML = rows
+          .map(([label, value]) => `<div class="result-row"><dt>${label}</dt><dd>${value}</dd></div>`)
+          .join("");
+      };
+
+      // 한국 근로소득공제를 간편 추정하기 위한 함수입니다.
+      function estimateEarnedIncomeDeduction(annualPay) {
+        if (annualPay <= 5000000) return annualPay * 0.7;
+        if (annualPay <= 15000000) return 3500000 + (annualPay - 5000000) * 0.4;
+        if (annualPay <= 45000000) return 7500000 + (annualPay - 15000000) * 0.15;
+        if (annualPay <= 100000000) return 12000000 + (annualPay - 45000000) * 0.05;
+        return 14750000 + (annualPay - 100000000) * 0.02;
+      }
+
+      // 과세표준별 종합소득세율을 간편 적용합니다.
+      function estimateIncomeTax(taxBase) {
+        if (taxBase <= 0) return 0;
+        if (taxBase <= 14000000) return taxBase * 0.06;
+        if (taxBase <= 50000000) return taxBase * 0.15 - 1260000;
+        if (taxBase <= 88000000) return taxBase * 0.24 - 5760000;
+        if (taxBase <= 150000000) return taxBase * 0.35 - 15440000;
+        if (taxBase <= 300000000) return taxBase * 0.38 - 19940000;
+        if (taxBase <= 500000000) return taxBase * 0.4 - 25940000;
+        if (taxBase <= 1000000000) return taxBase * 0.42 - 35940000;
+        return taxBase * 0.45 - 65940000;
+      }
+
+      function calculateSalary() {
+        const annualSalary = number("annualSalary");
+        const taxFreeMonthly = number("taxFreeMonthly");
+        const dependents = Math.max(1, number("dependents"));
+        const monthlyGross = annualSalary / 12;
+        const taxableMonthly = Math.max(0, monthlyGross - taxFreeMonthly);
+        const taxableAnnual = taxableMonthly * 12;
+
+        const pension = taxableMonthly * (number("pensionRate") / 100);
+        const health = taxableMonthly * (number("healthRate") / 100);
+        const care = health * (number("careRate") / 100);
+        const employment = taxableMonthly * (number("employmentRate") / 100);
+
+        const earnedDeduction = estimateEarnedIncomeDeduction(taxableAnnual);
+        const personalDeduction = dependents * 1500000;
+        const taxBase = Math.max(0, taxableAnnual - earnedDeduction - personalDeduction);
+        const annualIncomeTaxBeforeCredit = estimateIncomeTax(taxBase);
+        const taxCredit = Math.min(740000, annualIncomeTaxBeforeCredit * 0.55);
+        const annualIncomeTax = Math.max(0, annualIncomeTaxBeforeCredit - taxCredit);
+        const monthlyIncomeTax = annualIncomeTax / 12;
+        const localTax = monthlyIncomeTax * 0.1;
+
+        const totalDeduction = pension + health + care + employment + monthlyIncomeTax + localTax;
+        const netMonthly = monthlyGross - totalDeduction;
+
+        document.getElementById("salaryNetMonthly").textContent = formatWon(netMonthly);
+        setRows("salaryBreakdown", [
+          ["월 급여", formatWon(monthlyGross)],
+          ["국민연금", formatWon(pension)],
+          ["건강보험", formatWon(health)],
+          ["장기요양", formatWon(care)],
+          ["고용보험", formatWon(employment)],
+          ["소득세", formatWon(monthlyIncomeTax)],
+          ["지방소득세", formatWon(localTax)],
+          ["월 공제 합계", formatWon(totalDeduction)],
+        ]);
+      }
+
+      function calculateSeverance() {
+        const averageMonthlyWage = number("averageMonthlyWage");
+        const extraAveragePay = number("extraAveragePay");
+        const years = number("workYears") + number("workMonths") / 12;
+        const averageDailyWage = (averageMonthlyWage * 3 + extraAveragePay) / 90;
+        const severance = averageDailyWage * 30 * years;
+
+        document.getElementById("severanceTotal").textContent = formatWon(severance);
+        setRows("severanceBreakdown", [
+          ["평균 일급", formatWon(averageDailyWage)],
+          ["환산 근속기간", `${years.toFixed(2)}년`],
+          ["30일분 평균임금", formatWon(averageDailyWage * 30)],
+          ["계산식", "평균일급 x 30일 x 근속연수"],
+        ]);
+      }
+
+      function calculateLoan() {
+        const amount = number("loanAmount");
+        const annualRate = number("loanRate") / 100;
+        const months = Math.max(1, number("loanMonths"));
+        const monthlyRate = annualRate / 12;
+        const type = document.getElementById("loanType").value;
+
+        let firstPayment = 0;
+        let totalPayment = 0;
+        let totalInterest = 0;
+
+        if (type === "annuity") {
+          firstPayment =
+            monthlyRate === 0
+              ? amount / months
+              : (amount * (monthlyRate * (1 + monthlyRate) ** months)) / ((1 + monthlyRate) ** months - 1);
+          totalPayment = firstPayment * months;
+          totalInterest = totalPayment - amount;
+        }
+
+        if (type === "principal") {
+          const monthlyPrincipal = amount / months;
+          firstPayment = monthlyPrincipal + amount * monthlyRate;
+          totalInterest = ((amount * monthlyRate + monthlyPrincipal * monthlyRate) * months) / 2;
+          totalPayment = amount + totalInterest;
+        }
+
+        if (type === "bullet") {
+          firstPayment = amount * monthlyRate;
+          totalInterest = firstPayment * months;
+          totalPayment = amount + totalInterest;
+        }
+
+        document.getElementById("loanMonthly").textContent = formatWon(firstPayment);
+        setRows("loanBreakdown", [
+          ["총 납입액", formatWon(totalPayment)],
+          ["총 이자", formatWon(totalInterest)],
+          ["월 평균 납입액", formatWon(totalPayment / months)],
+          ["상환 기간", `${months}개월`],
+        ]);
+
+        document.querySelectorAll(".method-card").forEach((card) => {
+          card.classList.toggle("active", card.dataset.type === type);
+        });
+      }
+
+      function calculateHousing() {
+        const jeonseDeposit = number("jeonseDeposit");
+        const monthlyDeposit = number("monthlyDeposit");
+        const monthlyRent = number("monthlyRent");
+        const months = Math.max(1, number("housingMonths"));
+        const annualRate = number("opportunityRate") / 100;
+        const monthlyRate = annualRate / 12;
+
+        const jeonseCost = jeonseDeposit * monthlyRate * months;
+        const monthlyDepositCost = monthlyDeposit * monthlyRate * months;
+        const rentCost = monthlyRent * months;
+        const monthlyTotal = monthlyDepositCost + rentCost;
+        const difference = Math.abs(jeonseCost - monthlyTotal);
+        const winner = jeonseCost <= monthlyTotal ? "전세" : "월세";
+
+        document.getElementById("housingWinner").textContent = `${winner} 유리`;
+        setRows("housingBreakdown", [
+          ["전세 기회비용", formatWon(jeonseCost)],
+          ["월세 보증금 기회비용", formatWon(monthlyDepositCost)],
+          ["월세 총액", formatWon(rentCost)],
+          ["월세 총 부담", formatWon(monthlyTotal)],
+          ["차이", formatWon(difference)],
+        ]);
+
+        const maxCost = Math.max(jeonseCost, monthlyTotal, 1);
+        document.getElementById("housingBarJeonse").style.width = `${(jeonseCost / maxCost) * 100}%`;
+        document.getElementById("housingBarMonthly").style.width = `${(monthlyTotal / maxCost) * 100}%`;
+        document.getElementById("housingBarJeonseLabel").textContent = formatWon(jeonseCost);
+        document.getElementById("housingBarMonthlyLabel").textContent = formatWon(monthlyTotal);
+      }
+
+      function calculateAll() {
+        calculateSalary();
+        calculateSeverance();
+        calculateLoan();
+        calculateHousing();
+      }
+
+      document.querySelectorAll("input, select").forEach((field) => {
+        field.addEventListener("input", calculateAll);
+      });
+
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".nav-button").forEach((item) => item.classList.remove("active"));
+          document.querySelectorAll(".tool-panel").forEach((panel) => panel.classList.remove("active"));
+          button.classList.add("active");
+          document.getElementById(button.dataset.target).classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".method-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.getElementById("loanType").value = card.dataset.type;
+          calculateAll();
+        });
+      });
+
+      document.getElementById("resetButton").addEventListener("click", () => {
+        document.querySelectorAll("form").forEach((form) => form.reset());
+        calculateAll();
+      });
+
+      calculateAll();
+
+      // ==================== 가계부 JavaScript ====================
+
+      // 일반 가계부 영수증 미리보기
+      document.getElementById('txReceipt').addEventListener('change', function() {
+        var file = this.files[0]; if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('txReceiptImg').src = e.target.result;
+          document.getElementById('txReceiptName').textContent = file.name;
+          document.getElementById('txReceiptPreview').classList.add('show');
+        };
+        reader.readAsDataURL(file);
+      });
+      window.clearTxReceipt = function() {
+        document.getElementById('txReceipt').value = '';
+        document.getElementById('txReceiptImg').src = '';
+        document.getElementById('txReceiptName').textContent = '';
+        document.getElementById('txReceiptPreview').classList.remove('show');
+      };
+      window.openTxReceiptPreviewModal = function() {
+        var src = document.getElementById('txReceiptImg').src;
+        if (!src) return;
+        var ov = document.createElement('div');
+        ov.className = 'modal-overlay';
+        ov.innerHTML = '<div class="modal-box"><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button><img src="'+src+'" alt="영수증 미리보기" /></div>';
+        ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+        document.body.appendChild(ov);
+      };
+
+      // Chart.js CDN 동적 로드
+      (function() {
+        var s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+        s.onload = function() { budgetInitCharts(); };
+        document.head.appendChild(s);
+      })();
+
+      // SheetJS CDN 동적 로드
+      (function() {
+        var s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        document.head.appendChild(s);
+      })();
+
+      // 카테고리 데이터 (이미지 참고)
+      const CATEGORIES = {
+        expense: {
+          '주거': ['월세/주담대','관리비','공과금'],
+          '보험': ['실손','암','자동차보험'],
+          '통신': ['휴대폰','인터넷/TV'],
+          '구독': ['OTT','음악','클라우드'],
+          '교육/양육': ['학원비','돌봄'],
+          '식비': ['마트','배달/외식','커피'],
+          '교통': ['대중교통','택시'],
+          '생활용품': ['세제','휴지','소모품'],
+          '문화/여가': ['영화','전시','취미'],
+          '의료': ['병원','약국'],
+          '경조사/기타': ['축의금','부의금','기타'],
+        },
+        income: {
+          '근로소득': ['월급','상여금','부업'],
+          '사업소득': ['프리랜서','사업수익'],
+          '자산': ['적금','주식','연금','배당'],
+          '기타수입': ['용돈','환급','기타'],
+        }
+      };
+
+      // 상태
+      let transactions = JSON.parse(localStorage.getItem('lc_transactions') || '[]');
+      let budgetGoal = JSON.parse(localStorage.getItem('lc_goal') || 'null');
+      let budgetCats = JSON.parse(localStorage.getItem('lc_budgetCats') || '{}');
+      let viewMonth = new Date();
+      viewMonth.setDate(1);
+
+      const fmtWon = (v) => '₩' + Math.round(v).toLocaleString('ko-KR');
+      const padZ = (n) => String(n).padStart(2,'0');
+
+      function saveData() {
+        localStorage.setItem('lc_transactions', JSON.stringify(transactions));
+        localStorage.setItem('lc_goal', JSON.stringify(budgetGoal));
+        localStorage.setItem('lc_budgetCats', JSON.stringify(budgetCats));
+      }
+
+      // 카테고리 select 채우기
+      function buildCatSelect(selectEl, type) {
+        var cats = CATEGORIES[type] || CATEGORIES.expense;
+        selectEl.innerHTML = '';
+        Object.keys(cats).forEach(function(cat) {
+          var og = document.createElement('optgroup');
+          og.label = cat;
+          cats[cat].forEach(function(sub) {
+            var opt = document.createElement('option');
+            opt.value = cat + '|' + sub;
+            opt.textContent = sub;
+            og.appendChild(opt);
+          });
+          selectEl.appendChild(og);
+        });
+      }
+
+      function refreshCatSelects() {
+        var type = document.getElementById('txType').value;
+        buildCatSelect(document.getElementById('txCat'), type);
+        buildFilterCatSelect();
+        buildBudgetCatSelect();
+      }
+
+      function buildFilterCatSelect() {
+        var sel = document.getElementById('txFilterCat');
+        var allCats = new Set();
+        transactions.forEach(function(t) { allCats.add(t.cat); });
+        sel.innerHTML = '<option value="all">전체 카테고리</option>';
+        allCats.forEach(function(c) {
+          var opt = document.createElement('option');
+          opt.value = c; opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      }
+
+      function buildBudgetCatSelect() {
+        var sel = document.getElementById('budgetCatSelect');
+        sel.innerHTML = '';
+        var expCats = CATEGORIES.expense;
+        Object.keys(expCats).forEach(function(cat) {
+          var opt = document.createElement('option');
+          opt.value = cat; opt.textContent = cat;
+          sel.appendChild(opt);
+        });
+      }
+
+      function buildYearSelects() {
+        var years = new Set();
+        var now = new Date();
+        years.add(now.getFullYear());
+        transactions.forEach(function(t) { years.add(new Date(t.date).getFullYear()); });
+        var yearArr = Array.from(years).sort(function(a,b){return b-a;});
+        ['statYear','chartYear','receiptYear'].forEach(function(id) {
+          var sel = document.getElementById(id);
+          if (!sel) return;
+          var cur = sel.value;
+          sel.innerHTML = yearArr.map(function(y){return '<option value="'+y+'">'+y+'년</option>';}).join('');
+          if (cur) sel.value = cur;
+        });
+      }
+
+      // 현재 뷰 월 업데이트
+      function updateMonthDisplay() {
+        document.getElementById('bCurrentMonth').textContent =
+          viewMonth.getFullYear() + '년 ' + (viewMonth.getMonth()+1) + '월';
+      }
+
+      // 요약 카드 업데이트
+      function updateSummary() {
+        var y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+        var monthTx = transactions.filter(function(t) {
+          var d = new Date(t.date);
+          return d.getFullYear() === y && d.getMonth() === m;
+        });
+        var income = monthTx.filter(function(t){return t.type==='income';}).reduce(function(s,t){return s+t.amount;},0);
+        var expense = monthTx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0);
+        document.getElementById('bMonthIncome').textContent = fmtWon(income);
+        document.getElementById('bMonthExpense').textContent = fmtWon(expense);
+        document.getElementById('bMonthBalance').textContent = fmtWon(income - expense);
+        document.getElementById('bTotalCount').textContent = transactions.length + '건';
+      }
+
+      // 거래 목록 렌더
+      function renderTxTable() {
+        var y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+        var typeFilter = document.getElementById('txFilterType').value;
+        var catFilter = document.getElementById('txFilterCat').value;
+        var rows = transactions.filter(function(t) {
+          var d = new Date(t.date);
+          if (d.getFullYear() !== y || d.getMonth() !== m) return false;
+          if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+          if (catFilter !== 'all' && t.cat !== catFilter) return false;
+          return true;
+        }).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+
+        var tbody = document.getElementById('txTableBody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">거래 내역이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function(t) {
+          var badge = t.type === 'income'
+            ? '<span class="tx-badge income">수입</span>'
+            : '<span class="tx-badge expense">지출</span>';
+          var amtStyle = t.type === 'income' ? 'color:var(--good);font-weight:800;' : 'color:var(--accent);font-weight:800;';
+          var imgCell = t.receiptData
+            ? '<img src="'+t.receiptData+'" class="tx-img-thumb" alt="영수증" onclick="openReceiptModal(\'' + t.id + '\')">'
+            : '<span class="tx-no-img">-</span>';
+          return '<tr>' +
+            '<td>'+t.date+'</td>' +
+            '<td>'+badge+'</td>' +
+            '<td>'+t.cat+'</td>' +
+            '<td style="color:var(--muted);">'+t.sub+'</td>' +
+            '<td style="'+amtStyle+'">'+(t.type==='income'?'+':'-')+fmtWon(t.amount)+'</td>' +
+            '<td>'+escHtml(t.memo||'')+'</td>' +
+            '<td style="color:var(--muted);font-size:13px;">'+escHtml(t.note||'')+'</td>' +
+            '<td>'+imgCell+'</td>' +
+            '<td><button class="tx-delete" onclick="deleteTx(\''+t.id+'\')">×</button></td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function escHtml(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      // 거래 추가
+      document.getElementById('txAddBtn').addEventListener('click', function() {
+        var type = document.getElementById('txType').value;
+        var date = document.getElementById('txDate').value;
+        var catVal = document.getElementById('txCat').value;
+        var amount = parseFloat(document.getElementById('txAmount').value) || 0;
+        var memo = document.getElementById('txMemo').value;
+        var note = document.getElementById('txNote').value;
+        var receiptFile = document.getElementById('txReceipt').files[0];
+
+        if (!date || !catVal || amount <= 0) {
+          alert('날짜, 카테고리, 금액을 입력해주세요.'); return;
+        }
+        var parts = catVal.split('|');
+        var cat = parts[0], sub = parts[1] || '';
+
+        function addTx(receiptData) {
+          transactions.push({
+            id: Date.now().toString(),
+            type: type, date: date, cat: cat, sub: sub,
+            amount: amount, memo: memo, note: note, receiptData: receiptData || null
+          });
+          saveData();
+          refreshAll();
+          document.getElementById('txAmount').value = '';
+          document.getElementById('txMemo').value = '';
+          document.getElementById('txNote').value = '';
+          clearTxReceipt();
+        }
+
+        if (receiptFile) {
+          var reader = new FileReader();
+          reader.onload = function(e) { addTx(e.target.result); };
+          reader.readAsDataURL(receiptFile);
+        } else {
+          addTx(null);
+        }
+      });
+
+      // 거래 삭제
+      window.deleteTx = function(id) {
+        if (!confirm('이 거래를 삭제할까요?')) return;
+        transactions = transactions.filter(function(t){ return t.id !== id; });
+        saveData(); refreshAll();
+      };
+
+      // 영수증 모달
+      window.openReceiptModal = function(id) {
+        var t = transactions.find(function(tx){ return tx.id === id; });
+        if (!t || !t.receiptData) return;
+        var overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = '<div class="modal-box"><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button>' +
+          '<strong style="font-size:15px;">' + t.date + ' ' + t.cat + ' · ' + t.sub + '</strong>' +
+          '<p style="color:var(--muted);font-size:13px;margin:4px 0 0;">' + escHtml(t.memo||'') + ' ' + fmtWon(t.amount) + '</p>' +
+          '<img src="' + t.receiptData + '" alt="영수증" /></div>';
+        overlay.addEventListener('click', function(e){ if(e.target===overlay) overlay.remove(); });
+        document.body.appendChild(overlay);
+      };
+
+      // 영수증 갤러리
+      function renderReceiptGallery() {
+        var ry = document.getElementById('receiptYear').value;
+        var rm = document.getElementById('receiptMonth').value;
+        var gallery = document.getElementById('receiptGallery');
+        var filtered = transactions.filter(function(t) {
+          if (!t.receiptData) return false;
+          var d = new Date(t.date);
+          if (ry && d.getFullYear() !== parseInt(ry)) return false;
+          if (rm !== 'all' && (d.getMonth()+1) !== parseInt(rm)) return false;
+          return true;
+        }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+
+        if (!filtered.length) {
+          gallery.innerHTML = '<p style="color:var(--muted);font-size:14px;">해당 기간의 영수증이 없습니다.</p>';
+          return;
+        }
+        gallery.innerHTML = filtered.map(function(t) {
+          return '<div class="receipt-card" onclick="openReceiptModal(\'' + t.id + '\')">' +
+            '<img src="' + t.receiptData + '" alt="영수증" />' +
+            '<div class="receipt-card-info">' +
+            '<div class="receipt-card-date">' + t.date + '</div>' +
+            '<div class="receipt-card-note">' + t.cat + ' · ' + escHtml(t.memo||t.sub) + '</div>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      // 월별 통계 테이블
+      function renderMonthlyStats() {
+        var y = parseInt(document.getElementById('statYear').value) || new Date().getFullYear();
+        var mf = document.getElementById('statMonth').value;
+        var months = mf === 'all' ? [1,2,3,4,5,6,7,8,9,10,11,12] : [parseInt(mf)];
+        var tbody = document.querySelector('#monthlyStatTable tbody');
+        var rows = months.map(function(mo) {
+          var tx = transactions.filter(function(t) {
+            var d = new Date(t.date);
+            return d.getFullYear()===y && (d.getMonth()+1)===mo;
+          });
+          var inc = tx.filter(function(t){return t.type==='income';}).reduce(function(s,t){return s+t.amount;},0);
+          var exp = tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0);
+          var bal = inc - exp;
+          var savRate = inc > 0 ? ((bal/inc)*100).toFixed(1)+'%' : '-';
+          var balColor = bal >= 0 ? 'color:var(--good)' : 'color:var(--accent)';
+          return '<tr><td>'+y+'년 '+mo+'월</td><td style="color:var(--good);font-weight:700;">'+fmtWon(inc)+'</td><td style="color:var(--accent);font-weight:700;">'+fmtWon(exp)+'</td><td style="'+balColor+';font-weight:700;">'+fmtWon(bal)+'</td><td>'+savRate+'</td></tr>';
+        });
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">데이터 없음</td></tr>';
+      }
+
+      // 연별 통계 테이블
+      function renderYearlyStats() {
+        var years = new Set();
+        transactions.forEach(function(t){ years.add(new Date(t.date).getFullYear()); });
+        if (!years.size) years.add(new Date().getFullYear());
+        var tbody = document.querySelector('#yearlyStatTable tbody');
+        var rows = Array.from(years).sort(function(a,b){return b-a;}).map(function(y) {
+          var tx = transactions.filter(function(t){ return new Date(t.date).getFullYear()===y; });
+          var inc = tx.filter(function(t){return t.type==='income';}).reduce(function(s,t){return s+t.amount;},0);
+          var exp = tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0);
+          var bal = inc - exp;
+          var avgMo = fmtWon(bal/12);
+          var balColor = bal >= 0 ? 'color:var(--good)' : 'color:var(--accent)';
+          return '<tr><td><strong>'+y+'년</strong></td><td style="color:var(--good);font-weight:700;">'+fmtWon(inc)+'</td><td style="color:var(--accent);font-weight:700;">'+fmtWon(exp)+'</td><td style="'+balColor+';font-weight:700;">'+fmtWon(bal)+'</td><td>'+avgMo+'</td></tr>';
+        });
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">데이터 없음</td></tr>';
+      }
+
+      // 목표 렌더
+      function renderGoal() {
+        if (!budgetGoal) return;
+        document.getElementById('goalAmount').value = budgetGoal.amount;
+        document.getElementById('goalMonth').value = budgetGoal.month;
+        var targetMonth = budgetGoal.month;
+        var parts = targetMonth.split('-');
+        var y = parseInt(parts[0]), m = parseInt(parts[1]);
+        var tx = transactions.filter(function(t) {
+          var d = new Date(t.date);
+          return d.getFullYear()===y && (d.getMonth()+1)===m;
+        });
+        var inc = tx.filter(function(t){return t.type==='income';}).reduce(function(s,t){return s+t.amount;},0);
+        var exp = tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0);
+        var saved = Math.max(0, inc - exp);
+        var pct = budgetGoal.amount > 0 ? Math.min(200, (saved/budgetGoal.amount)*100) : 0;
+        document.getElementById('goalFill').style.width = Math.min(100,pct) + '%';
+        document.getElementById('goalFill').className = 'goal-fill' + (pct > 100 ? ' over' : '');
+        document.getElementById('goalProgressPct').textContent = pct.toFixed(1) + '%';
+        document.getElementById('goalProgressLabel').textContent = y+'년 '+m+'월 저축: '+fmtWon(saved)+' / 목표: '+fmtWon(budgetGoal.amount);
+        document.getElementById('goalDesc').textContent = pct >= 100 ? '🎉 목표를 달성했습니다!' : '목표까지 ' + fmtWon(budgetGoal.amount - saved) + ' 남았습니다.';
+      }
+
+      document.getElementById('goalSetBtn').addEventListener('click', function() {
+        var amount = parseFloat(document.getElementById('goalAmount').value) || 0;
+        var month = document.getElementById('goalMonth').value;
+        if (!amount || !month) { alert('금액과 목표 월을 입력해주세요.'); return; }
+        budgetGoal = { amount: amount, month: month };
+        saveData(); renderGoal();
+      });
+
+      // 예산 카테고리 렌더
+      function renderBudgetCats() {
+        var list = document.getElementById('budgetCatList');
+        var now = new Date();
+        var y = now.getFullYear(), m = now.getMonth();
+        var keys = Object.keys(budgetCats);
+        if (!keys.length) {
+          list.innerHTML = '<p style="color:var(--muted);font-size:13px;">카테고리 예산을 추가해보세요.</p>';
+          return;
+        }
+        list.innerHTML = keys.map(function(cat) {
+          var budget = budgetCats[cat];
+          var spent = transactions.filter(function(t) {
+            var d = new Date(t.date);
+            return t.type==='expense' && t.cat===cat && d.getFullYear()===y && d.getMonth()===m;
+          }).reduce(function(s,t){return s+t.amount;},0);
+          var pct = budget > 0 ? ((spent/budget)*100).toFixed(0) : 0;
+          var pctClass = spent > budget ? 'warn' : 'ok';
+          return '<div class="budget-cat-row">' +
+            '<span style="font-weight:700;">'+cat+'</span>' +
+            '<span style="color:var(--muted);">'+fmtWon(spent)+' / '+fmtWon(budget)+'</span>' +
+            '<span class="budget-cat-pct '+pctClass+'">'+pct+'%</span>' +
+            '<button class="cat-del-btn" onclick="deleteBudgetCat(\'' + cat + '\')">×</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      document.getElementById('budgetCatAddBtn').addEventListener('click', function() {
+        var cat = document.getElementById('budgetCatSelect').value;
+        var amt = parseFloat(document.getElementById('budgetCatAmount').value) || 0;
+        if (!cat || !amt) { alert('카테고리와 예산 금액을 입력해주세요.'); return; }
+        budgetCats[cat] = amt;
+        saveData(); renderBudgetCats();
+        document.getElementById('budgetCatAmount').value = '';
+      });
+
+      window.deleteBudgetCat = function(cat) {
+        delete budgetCats[cat]; saveData(); renderBudgetCats();
+      };
+
+      // 차트 인스턴스
+      var chartInstances = {};
+      function destroyChart(id) {
+        if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+      }
+
+      function budgetInitCharts() {
+        if (typeof Chart === 'undefined') return;
+        renderCharts();
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        var cy = parseInt(document.getElementById('chartYear').value) || new Date().getFullYear();
+        var cm = document.getElementById('chartMonth').value;
+
+        // 월별 수입 vs 지출 바 차트
+        destroyChart('chartMonthlyBar');
+        var months12 = [1,2,3,4,5,6,7,8,9,10,11,12];
+        var incData = months12.map(function(mo) {
+          return transactions.filter(function(t){
+            var d=new Date(t.date); return t.type==='income'&&d.getFullYear()===cy&&(d.getMonth()+1)===mo;
+          }).reduce(function(s,t){return s+t.amount;},0);
+        });
+        var expData = months12.map(function(mo) {
+          return transactions.filter(function(t){
+            var d=new Date(t.date); return t.type==='expense'&&d.getFullYear()===cy&&(d.getMonth()+1)===mo;
+          }).reduce(function(s,t){return s+t.amount;},0);
+        });
+        var ctx1 = document.getElementById('chartMonthlyBar').getContext('2d');
+        chartInstances['chartMonthlyBar'] = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: months12.map(function(m){return m+'월';}),
+            datasets: [
+              {label:'수입',data:incData,backgroundColor:'rgba(31,170,112,0.75)',borderRadius:5},
+              {label:'지출',data:expData,backgroundColor:'rgba(255,122,89,0.75)',borderRadius:5}
+            ]
+          },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{ticks:{callback:function(v){return (v/10000).toFixed(0)+'만';}}}}}
+        });
+
+        // 지출 카테고리 파이 차트
+        destroyChart('chartCatPie');
+        var catTotals = {};
+        transactions.filter(function(t) {
+          if (t.type !== 'expense') return false;
+          var d = new Date(t.date);
+          if (d.getFullYear() !== cy) return false;
+          if (cm !== 'all' && (d.getMonth()+1) !== parseInt(cm)) return false;
+          return true;
+        }).forEach(function(t) {
+          catTotals[t.cat] = (catTotals[t.cat]||0) + t.amount;
+        });
+        var catKeys = Object.keys(catTotals);
+        var pieColors = ['#3654ff','#ff7a59','#1faa70','#f59e0b','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#6366f1'];
+        var ctx2 = document.getElementById('chartCatPie').getContext('2d');
+        chartInstances['chartCatPie'] = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: catKeys.length ? catKeys : ['데이터 없음'],
+            datasets: [{data: catKeys.length ? catKeys.map(function(k){return catTotals[k];}) : [1], backgroundColor: pieColors.slice(0, Math.max(1, catKeys.length))}]
+          },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right',labels:{font:{size:12}}}}}
+        });
+
+        // 잔액 추이 라인 차트
+        destroyChart('chartBalanceLine');
+        var balData = months12.map(function(mo) { return incData[mo-1] - expData[mo-1]; });
+        var ctx3 = document.getElementById('chartBalanceLine').getContext('2d');
+        chartInstances['chartBalanceLine'] = new Chart(ctx3, {
+          type: 'line',
+          data: {
+            labels: months12.map(function(m){return m+'월';}),
+            datasets: [{label:'잔액',data:balData,borderColor:'#3654ff',backgroundColor:'rgba(54,84,255,0.1)',fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:'#3654ff'}]
+          },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{ticks:{callback:function(v){return (v/10000).toFixed(0)+'만';}}}}}
+        });
+
+        // 카테고리별 지출 바 차트
+        destroyChart('chartCatBar');
+        var ctx4 = document.getElementById('chartCatBar').getContext('2d');
+        chartInstances['chartCatBar'] = new Chart(ctx4, {
+          type: 'bar',
+          data: {
+            labels: catKeys.length ? catKeys : ['데이터 없음'],
+            datasets: [{label:'지출',data: catKeys.length ? catKeys.map(function(k){return catTotals[k];}) : [0],backgroundColor: pieColors.slice(0, Math.max(1, catKeys.length)),borderRadius:5}]
+          },
+          options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{callback:function(v){return (v/10000).toFixed(0)+'만';}}}}}
+        });
+      }
+
+      // 엑셀 내보내기
+      function txToSheetData(txArr) {
+        return [['날짜','유형','카테고리','소분류','금액','메모','비고']].concat(
+          txArr.map(function(t){ return [t.date, t.type==='income'?'수입':'지출', t.cat, t.sub, t.amount, t.memo||'', t.note||'']; })
+        );
+      }
+
+      function downloadExcel(data, filename) {
+        if (typeof XLSX === 'undefined') { alert('잠시 후 다시 시도해주세요.'); return; }
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.aoa_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, '가계부');
+        XLSX.writeFile(wb, filename);
+      }
+
+      document.getElementById('exportExcel').addEventListener('click', function() {
+        var y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+        var filtered = transactions.filter(function(t){
+          var d=new Date(t.date); return d.getFullYear()===y&&d.getMonth()===m;
+        });
+        downloadExcel(txToSheetData(filtered), '가계부_'+y+'년_'+(m+1)+'월.xlsx');
+      });
+
+      document.getElementById('exportMonthlyExcel').addEventListener('click', function() {
+        var y = parseInt(document.getElementById('statYear').value) || new Date().getFullYear();
+        var m = document.getElementById('statMonth').value;
+        var filtered = transactions.filter(function(t) {
+          var d = new Date(t.date);
+          if (d.getFullYear() !== y) return false;
+          if (m !== 'all' && (d.getMonth() + 1) !== parseInt(m)) return false;
+          return true;
+        });
+        var filename = '월별통계_' + y + '년' + (m === 'all' ? '' : '_' + m + '월') + '.xlsx';
+        downloadExcel(txToSheetData(filtered), filename);
+      });
+
+      document.getElementById('exportYearlyExcel').addEventListener('click', function() {
+        downloadExcel(txToSheetData(transactions), '연별통계_전체.xlsx');
+      });
+
+      // PDF 출력
+      function printTable(html, title) {
+        var w = window.open('', '_blank');
+        w.document.write('<html><head><meta charset="UTF-8"><title>'+title+'</title>' +
+          '<style>body{font-family:sans-serif;padding:24px;}h2{margin-bottom:12px;}' +
+          'table{width:100%;border-collapse:collapse;font-size:13px;}' +
+          'th,td{padding:8px 10px;border:1px solid #ddd;text-align:left;}' +
+          'th{background:#f3f4fb;font-weight:700;}' +
+          '@media print{button{display:none;}}' +
+          '</style></head><body>');
+        w.document.write('<h2>'+title+'</h2>');
+        w.document.write(html);
+        w.document.write('<br><button onclick="window.print()">인쇄 / PDF 저장</button>');
+        w.document.write('</body></html>');
+        w.document.close();
+        setTimeout(function(){ w.print(); }, 400);
+      }
+
+      document.getElementById('exportPDF').addEventListener('click', function() {
+        var y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+        var filtered = transactions.filter(function(t){
+          var d=new Date(t.date); return d.getFullYear()===y&&d.getMonth()===m;
+        }).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+        var rows = filtered.map(function(t){
+          return '<tr><td>'+t.date+'</td><td>'+(t.type==='income'?'수입':'지출')+'</td><td>'+t.cat+'</td><td>'+t.sub+'</td><td style="text-align:right;">'+(t.type==='income'?'+':'-')+fmtWon(t.amount)+'</td><td>'+escHtml(t.memo||'')+'</td><td>'+escHtml(t.note||'')+'</td></tr>';
+        }).join('');
+        var html = '<table><thead><tr><th>날짜</th><th>유형</th><th>카테고리</th><th>소분류</th><th>금액</th><th>메모</th><th>비고</th></tr></thead><tbody>'+rows+'</tbody></table>';
+        printTable(html, y+'년 '+(m+1)+'월 가계부');
+      });
+
+      document.getElementById('exportMonthlyPDF').addEventListener('click', function() {
+        var table = document.getElementById('monthlyStatTable');
+        printTable(table.outerHTML, document.getElementById('statYear').value+'년 월별 통계');
+      });
+
+      document.getElementById('exportYearlyPDF').addEventListener('click', function() {
+        var table = document.getElementById('yearlyStatTable');
+        printTable(table.outerHTML, '연별 통계');
+      });
+
+      // 서브탭 전환
+      document.querySelectorAll('.budget-sub-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.budget-sub-btn').forEach(function(b){ b.classList.remove('active'); });
+          document.querySelectorAll('.budget-view').forEach(function(v){ v.classList.remove('active'); });
+          btn.classList.add('active');
+          var target = btn.dataset.bview;
+          document.getElementById(target).classList.add('active');
+          if (target === 'bv-chart') { setTimeout(renderCharts, 50); }
+          if (target === 'bv-monthly') renderMonthlyStats();
+          if (target === 'bv-yearly') renderYearlyStats();
+          if (target === 'bv-goal') { renderGoal(); renderBudgetCats(); }
+          if (target === 'bv-receipt') renderReceiptGallery();
+        });
+      });
+
+      // 월 네비게이션
+      document.getElementById('bPrevMonth').addEventListener('click', function() {
+        viewMonth.setMonth(viewMonth.getMonth() - 1);
+        updateMonthDisplay(); updateSummary(); renderTxTable();
+      });
+      document.getElementById('bNextMonth').addEventListener('click', function() {
+        viewMonth.setMonth(viewMonth.getMonth() + 1);
+        updateMonthDisplay(); updateSummary(); renderTxTable();
+      });
+
+      // 필터 변경
+      document.getElementById('txFilterType').addEventListener('change', renderTxTable);
+      document.getElementById('txFilterCat').addEventListener('change', renderTxTable);
+      document.getElementById('txType').addEventListener('change', refreshCatSelects);
+      document.getElementById('statYear').addEventListener('change', renderMonthlyStats);
+      document.getElementById('statMonth').addEventListener('change', renderMonthlyStats);
+      document.getElementById('chartYear').addEventListener('change', renderCharts);
+      document.getElementById('chartMonth').addEventListener('change', renderCharts);
+      document.getElementById('receiptYear').addEventListener('change', renderReceiptGallery);
+      document.getElementById('receiptMonth').addEventListener('change', renderReceiptGallery);
+
+      // 전체 리프레시
+      function refreshAll() {
+        buildYearSelects();
+        buildFilterCatSelect();
+        updateSummary();
+        renderTxTable();
+        renderMonthlyStats();
+        renderYearlyStats();
+        renderGoal();
+        renderBudgetCats();
+        renderReceiptGallery();
+      }
+
+      // 날짜 기본값
+      document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
+      document.getElementById('goalMonth').value = new Date().toISOString().slice(0,7);
+
+      // 초기화
+      refreshCatSelects();
+      buildYearSelects();
+      updateMonthDisplay();
+      refreshAll();
+
+      // ==================== 사업용 가계부 JavaScript ====================
+
+      // 도움말 데이터
+      var HELP_DATA = {
+        'biz-type': { title:'거래 유형', desc:'거래의 성격을 선택합니다.', usage:'• 매출: 상품·서비스를 판매하여 대금을 받는 거래\n• 매입: 원재료·상품을 구매하는 거래 (원가 계산에 반영)\n• 경비: 사업 운영에 필요한 각종 비용 지출 (판관비로 집계)' },
+        'biz-client': { title:'거래처', desc:'거래 상대방(고객사/공급업체)의 이름을 입력합니다.', usage:'• [거래처] 탭에서 미리 등록해두면 자동완성으로 빠르게 입력 가능합니다.\n• 세금계산서 발행·수취 시 거래처 정보(사업자번호 등)가 중요합니다.\n• 등록된 거래처는 총 거래액이 자동으로 집계됩니다.' },
+        'biz-account': { title:'계정과목', desc:'거래를 회계 기준으로 분류하는 항목입니다.', usage:'• 선택한 유형에 따라 계정과목 목록이 달라집니다.\n• 손익계산서에서 계정과목별로 비용이 집계됩니다.\n• 예) 매출→제품매출, 경비→인건비/임차료/소모품비 등' },
+        'biz-supply': { title:'공급가액', desc:'부가세(VAT)를 제외한 순수 거래 금액입니다.', usage:'• 세금계산서에 표시되는 "공급가액" 칸의 금액을 입력합니다.\n• 입력하면 부가세(10%)와 합계금액이 자동으로 계산됩니다.\n• 예) 110,000원짜리 물품 → 공급가액 100,000원 + 부가세 10,000원' },
+        'biz-vat': { title:'부가세 (VAT)', desc:'공급가액의 10%에 해당하는 부가가치세입니다.', usage:'• 공급가액 입력 시 자동으로 10%가 계산됩니다.\n• 면세 품목이나 수정이 필요한 경우 직접 수정 가능합니다.\n• 세금계산서 없는 매입은 매입세액 공제가 안 될 수 있습니다.' },
+        'biz-payment': { title:'결제방법', desc:'거래 대금을 주고받는 방식입니다.', usage:'• 계좌이체: 은행 계좌로 직접 이체\n• 카드: 신용카드·체크카드 결제\n• 현금: 현금 수수\n• 어음: 약속어음 발행·수취\n• 외상(미수/미지급): 나중에 받거나 내야 할 금액\n  → 매출 외상은 [미수금]으로, 매입 외상은 [미지급금]으로 관리됩니다.' },
+        'biz-invoice': { title:'세금계산서', desc:'부가세법상 거래 증빙 서류로, 매입세액 공제의 핵심입니다.', usage:'• 발행: 내가 거래처에 발행 (주로 매출 거래 시)\n• 수취: 거래처로부터 받음 (주로 매입·경비 거래 시)\n• 없음: 간이영수증, 현금영수증 등 세금계산서 외 증빙\n※ [수취]로 기록된 거래만 매입세액 공제 대상이 됩니다.' },
+        'biz-pl': { title:'손익계산서 (P&L)', desc:'일정 기간의 매출, 비용, 이익을 요약한 재무 보고서입니다.', usage:'• 매출액: 매출 거래의 공급가액 합계\n• 매출원가: 매입 거래의 공급가액 합계\n• 매출총이익: 매출액 − 매출원가\n• 판매비및일반관리비: 경비 거래의 계정과목별 합계\n• 영업이익: 매출총이익 − 판관비 합계\n연도와 월을 선택하여 기간별로 확인할 수 있습니다.' },
+        'biz-vat-full': { title:'부가가치세 신고 계산', desc:'과세기간(6개월)의 매출세액과 매입세액을 계산하여 납부·환급세액을 산출합니다.', usage:'• 1기: 1월~6월 거래 (신고 기한: 7월 25일)\n• 2기: 7월~12월 거래 (신고 기한: 다음해 1월 25일)\n• 납부세액 = 매출세액 − 매입세액\n• 결과가 음수(−)이면 환급 대상입니다.\n※ 실제 부가세 신고는 반드시 홈택스(hometax.go.kr)를 이용하세요.' },
+        'biz-vat-sale': { title:'매출세액', desc:'과세기간 내 매출 거래에서 발생한 부가세의 합계입니다.', usage:'• 거래기록에서 유형을 [매출]로 입력한 거래의 부가세가 집계됩니다.\n• 세금계산서 발행 여부와 무관하게 모든 매출 부가세가 포함됩니다.\n• 세율: 일반과세자 10%, 간이과세자는 업종별로 다릅니다.' },
+        'biz-vat-buy': { title:'매입세액', desc:'세금계산서를 수취한 매입·경비 거래의 부가세 합계입니다.', usage:'• [세금계산서: 수취]로 기록된 거래의 부가세만 공제됩니다.\n• 세금계산서 없이 현금·카드로 지불한 매입은 원칙적으로 공제 불가합니다.\n• 접대비(한도 초과분)는 매입세액 불공제 항목에 해당합니다.' },
+        'biz-vat-pay': { title:'납부(환급)세액', desc:'실제로 국세청에 납부하거나 환급받을 최종 세액입니다.', usage:'• 납부세액 = 매출세액 − 매입세액\n• 양수(+): 납부해야 할 금액\n• 음수(−): 환급받을 금액\n• 매입세액이 매출세액보다 크면 환급 신청이 가능합니다.\n• 예정신고(1·7월), 확정신고(4·7·10월·다음해 1월) 일정을 확인하세요.' },
+        'biz-client-mgmt': { title:'거래처 관리', desc:'자주 거래하는 고객사·공급업체 정보를 등록하고 관리합니다.', usage:'• 거래처를 등록하면 거래기록 입력 시 이름 자동완성이 지원됩니다.\n• 총 거래액은 해당 거래처로 기록된 모든 거래의 합계금액입니다.\n• 사업자등록번호는 세금계산서 발행·조회 시 필요합니다.\n• 유형: 매출처(납품처), 매입처(구매처), 양방향(매출·매입 모두)' }
+      };
+
+      // 도움말 모달 표시
+      window.showHelp = function(key) {
+        var d = HELP_DATA[key]; if (!d) return;
+        var ov = document.createElement('div');
+        ov.className = 'help-modal-overlay';
+        ov.innerHTML = '<div class="help-modal-box">' +
+          '<button class="help-modal-close" onclick="this.closest(\'.help-modal-overlay\').remove()">×</button>' +
+          '<div class="help-modal-title"><span class="help-modal-icon">?</span>' + d.title + '</div>' +
+          '<p class="help-modal-desc">' + d.desc + '</p>' +
+          '<pre class="help-modal-usage">' + d.usage + '</pre>' +
+          '</div>';
+        ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+        document.body.appendChild(ov);
+      };
+
+      // 가계부 타입 스위처
+      document.querySelectorAll('.budget-type-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.budget-type-btn').forEach(function(b){ b.classList.remove('active'); });
+          document.querySelectorAll('.budget-type-content').forEach(function(c){ c.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.btype).classList.add('active');
+        });
+      });
+
+      // 사업용 서브탭
+      document.querySelectorAll('.biz-sub-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.biz-sub-btn').forEach(function(b){ b.classList.remove('active'); });
+          document.querySelectorAll('.biz-view').forEach(function(v){ v.classList.remove('active'); });
+          btn.classList.add('active');
+          var target = btn.dataset.bzview;
+          document.getElementById(target).classList.add('active');
+          if (target === 'bzv-pl') { buildBzYearSelect('plYear'); renderPL(); }
+          if (target === 'bzv-vat') { buildBzYearSelect('vatYear'); renderVAT(); }
+          if (target === 'bzv-client') renderClientTable();
+          if (target === 'bzv-chart') { buildBzYearSelect('bzChartYear'); setTimeout(renderBizCharts, 50); }
+        });
+      });
+
+      // 사업용 영수증 미리보기
+      document.getElementById('bzReceipt').addEventListener('change', function() {
+        var file = this.files[0]; if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('bzReceiptImg').src = e.target.result;
+          document.getElementById('bzReceiptName').textContent = file.name;
+          document.getElementById('bzReceiptPreview').classList.add('show');
+        };
+        reader.readAsDataURL(file);
+      });
+      window.clearBzReceipt = function() {
+        document.getElementById('bzReceipt').value = '';
+        document.getElementById('bzReceiptImg').src = '';
+        document.getElementById('bzReceiptName').textContent = '';
+        document.getElementById('bzReceiptPreview').classList.remove('show');
+      };
+      window.openBzReceiptPreviewModal = function() {
+        var src = document.getElementById('bzReceiptImg').src;
+        if (!src) return;
+        var ov = document.createElement('div');
+        ov.className = 'modal-overlay';
+        ov.innerHTML = '<div class="modal-box"><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button><img src="'+src+'" alt="영수증 미리보기" /></div>';
+        ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+        document.body.appendChild(ov);
+      };
+      window.openBzReceiptModal = function(id) {
+        var t = bizTransactions.find(function(tx){ return tx.id === id; });
+        if (!t || !t.receiptData) return;
+        var ov = document.createElement('div');
+        ov.className = 'modal-overlay';
+        ov.innerHTML = '<div class="modal-box"><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button>' +
+          '<strong style="font-size:15px;">'+t.date+' '+escHtml(t.client||'-')+' · '+escHtml(t.account)+'</strong>' +
+          '<p style="color:var(--muted);font-size:13px;margin:4px 0 0;">'+fmtWon(t.supply)+' (부가세 '+fmtWon(t.vat)+')</p>' +
+          '<img src="'+t.receiptData+'" alt="영수증" /></div>';
+        ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+        document.body.appendChild(ov);
+      };
+
+      // 사업용 데이터
+      var bizTransactions = JSON.parse(localStorage.getItem('lc_biz_tx') || '[]');
+      var bizClients = JSON.parse(localStorage.getItem('lc_biz_clients') || '[]');
+
+      function saveBizData() {
+        localStorage.setItem('lc_biz_tx', JSON.stringify(bizTransactions));
+        localStorage.setItem('lc_biz_clients', JSON.stringify(bizClients));
+      }
+
+      var BIZ_CATEGORIES = {
+        sale: ['제품매출','상품매출','용역매출','임대수입','기타매출'],
+        buy: ['원재료매입','상품매입','외주용역비','기타매입'],
+        expense: ['인건비','임차료','통신비','소모품비','광고선전비','접대비','차량유지비','보험료','세금과공과','수도광열비','감가상각비','잡비']
+      };
+
+      function buildBizAccountSelect() {
+        var type = document.getElementById('bzType').value;
+        var sel = document.getElementById('bzAccount');
+        sel.innerHTML = BIZ_CATEGORIES[type].map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
+      }
+      document.getElementById('bzType').addEventListener('change', buildBizAccountSelect);
+
+      // 공급가액 입력 시 부가세·합계 자동 계산
+      document.getElementById('bzSupply').addEventListener('input', function() {
+        var s = parseFloat(this.value) || 0;
+        var v = Math.round(s * 0.1);
+        document.getElementById('bzVat').value = v;
+        document.getElementById('bzTotal').value = s + v;
+      });
+      document.getElementById('bzVat').addEventListener('input', function() {
+        var s = parseFloat(document.getElementById('bzSupply').value) || 0;
+        var v = parseFloat(this.value) || 0;
+        document.getElementById('bzTotal').value = s + v;
+      });
+
+      // 사업용 뷰 월 네비게이션
+      var bizViewMonth = new Date(); bizViewMonth.setDate(1);
+      function updateBizMonthDisplay() {
+        document.getElementById('bzCurrentMonth').textContent = bizViewMonth.getFullYear() + '년 ' + (bizViewMonth.getMonth()+1) + '월';
+      }
+      document.getElementById('bzPrevMonth').addEventListener('click', function() {
+        bizViewMonth.setMonth(bizViewMonth.getMonth()-1); updateBizMonthDisplay(); updateBizSummary(); renderBizTable();
+      });
+      document.getElementById('bzNextMonth').addEventListener('click', function() {
+        bizViewMonth.setMonth(bizViewMonth.getMonth()+1); updateBizMonthDisplay(); updateBizSummary(); renderBizTable();
+      });
+      document.getElementById('bzFilterType').addEventListener('change', renderBizTable);
+
+      // 요약 카드
+      function updateBizSummary() {
+        var y = bizViewMonth.getFullYear(), m = bizViewMonth.getMonth();
+        var mt = bizTransactions.filter(function(t){ var d=new Date(t.date); return d.getFullYear()===y&&d.getMonth()===m; });
+        var sale = mt.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+        var buy = mt.filter(function(t){return t.type==='buy'||t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+        var rcv = bizTransactions.filter(function(t){return t.type==='sale'&&t.payment==='외상';}).reduce(function(s,t){return s+t.total;},0);
+        document.getElementById('bzMonthSale').textContent = fmtWon(sale);
+        document.getElementById('bzMonthBuy').textContent = fmtWon(buy);
+        var profit = sale - buy;
+        document.getElementById('bzMonthProfit').textContent = fmtWon(profit);
+        document.getElementById('bzMonthProfit').style.color = profit >= 0 ? 'var(--good)' : 'var(--accent)';
+        document.getElementById('bzReceivable').textContent = fmtWon(rcv);
+      }
+
+      // 거래 목록 렌더
+      function renderBizTable() {
+        var y = bizViewMonth.getFullYear(), m = bizViewMonth.getMonth();
+        var tf = document.getElementById('bzFilterType').value;
+        var rows = bizTransactions.filter(function(t) {
+          var d=new Date(t.date); if(d.getFullYear()!==y||d.getMonth()!==m) return false;
+          if(tf!=='all'&&t.type!==tf) return false; return true;
+        }).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+        var tbody = document.getElementById('bzTableBody');
+        if (!rows.length) { tbody.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">거래 내역이 없습니다.</td></tr>'; return; }
+        var tl = {sale:'매출',buy:'매입',expense:'경비'};
+        var tc = {sale:'background:var(--good-soft);color:var(--good)',buy:'background:var(--accent-soft);color:#cf5a37',expense:'background:var(--soft);color:var(--primary)'};
+        tbody.innerHTML = rows.map(function(t) {
+          var as = t.type==='sale'?'color:var(--good);font-weight:800;':'color:var(--accent);font-weight:800;';
+          return '<tr>'+
+            '<td>'+t.date+'</td>'+
+            '<td><span class="tx-badge" style="'+tc[t.type]+'">'+tl[t.type]+'</span></td>'+
+            '<td style="font-weight:700;">'+escHtml(t.client||'-')+'</td>'+
+            '<td style="color:var(--muted);">'+escHtml(t.account||'-')+'</td>'+
+            '<td style="'+as+'">'+fmtWon(t.supply)+'</td>'+
+            '<td style="color:var(--muted);">'+fmtWon(t.vat)+'</td>'+
+            '<td style="font-weight:800;">'+fmtWon(t.total)+'</td>'+
+            '<td><span class="pay-badge">'+escHtml(t.payment)+'</span></td>'+
+            '<td style="font-size:12px;color:var(--muted);">'+escHtml(t.invoice)+'</td>'+
+            '<td style="font-size:13px;">'+escHtml(t.memo||'')+'</td>'+
+            '<td style="font-size:13px;color:var(--muted);">'+escHtml(t.note||'')+'</td>'+
+            '<td>'+(t.receiptData?'<img src="'+t.receiptData+'" class="tx-img-thumb" alt="영수증" onclick="openBzReceiptModal(\''+t.id+'\')">':'<span class="tx-no-img">-</span>')+'</td>'+
+            '<td><button class="tx-delete" onclick="deleteBizTx(\''+t.id+'\')">×</button></td>'+
+            '</tr>';
+        }).join('');
+      }
+
+      // 거래 추가
+      document.getElementById('bzAddBtn').addEventListener('click', function() {
+        var type=document.getElementById('bzType').value;
+        var date=document.getElementById('bzDate').value;
+        var client=document.getElementById('bzClient').value.trim();
+        var account=document.getElementById('bzAccount').value;
+        var supply=parseFloat(document.getElementById('bzSupply').value)||0;
+        var vat=parseFloat(document.getElementById('bzVat').value)||0;
+        var payment=document.getElementById('bzPayment').value;
+        var invoice=document.getElementById('bzInvoice').value;
+        var memo=document.getElementById('bzMemo').value;
+        var note=document.getElementById('bzNote').value;
+        var receiptFile=document.getElementById('bzReceipt').files[0];
+        if (!date||supply<=0){alert('날짜와 공급가액을 입력해주세요.');return;}
+        function addBizTx(receiptData) {
+          bizTransactions.push({id:Date.now().toString(),type:type,date:date,client:client,account:account,supply:supply,vat:vat,total:supply+vat,payment:payment,invoice:invoice,memo:memo,note:note,receiptData:receiptData||null});
+          saveBizData(); refreshBizAll();
+          ['bzSupply','bzVat','bzTotal','bzMemo','bzNote','bzClient'].forEach(function(id){document.getElementById(id).value='';});
+          clearBzReceipt();
+        }
+        if (receiptFile) {
+          var reader = new FileReader();
+          reader.onload = function(e) { addBizTx(e.target.result); };
+          reader.readAsDataURL(receiptFile);
+        } else { addBizTx(null); }
+      });
+
+      window.deleteBizTx = function(id) {
+        if (!confirm('이 거래를 삭제할까요?')) return;
+        bizTransactions=bizTransactions.filter(function(t){return t.id!==id;}); saveBizData(); refreshBizAll();
+      };
+
+      // 연도 셀렉트 빌드 (공통)
+      function buildBzYearSelect(selId) {
+        var years=new Set([new Date().getFullYear()]);
+        bizTransactions.forEach(function(t){years.add(new Date(t.date).getFullYear());});
+        var sel=document.getElementById(selId); if(!sel)return;
+        var cur=sel.value;
+        sel.innerHTML=Array.from(years).sort(function(a,b){return b-a;}).map(function(y){return '<option value="'+y+'">'+y+'년</option>';}).join('');
+        if(cur) sel.value=cur;
+      }
+
+      // 손익계산서
+      function renderPL() {
+        var y=parseInt(document.getElementById('plYear').value)||new Date().getFullYear();
+        var mf=document.getElementById('plMonth').value;
+        var tx=bizTransactions.filter(function(t){
+          var d=new Date(t.date);
+          if(d.getFullYear()!==y)return false;
+          if(mf!=='all'&&(d.getMonth()+1)!==parseInt(mf))return false; return true;
+        });
+        var rev=tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+        var cogs=tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+        var gp=rev-cogs;
+        var sgaMap={};
+        tx.filter(function(t){return t.type==='expense';}).forEach(function(t){sgaMap[t.account]=(sgaMap[t.account]||0)+t.supply;});
+        var totalSGA=Object.values(sgaMap).reduce(function(s,v){return s+v;},0);
+        var op=gp-totalSGA;
+        var rows=[];
+        rows.push('<tr class="pl-section-row"><td colspan="2" style="padding:11px 18px;font-weight:800;font-size:13px;color:var(--primary);background:var(--soft);">Ⅰ. 매출액</td></tr>');
+        rows.push('<tr><td style="padding:11px 18px 11px 32px;border-bottom:1px solid var(--line);color:var(--muted);">매출 (공급가액 합계)</td><td style="padding:11px 18px;border-bottom:1px solid var(--line);text-align:right;color:var(--good);font-weight:700;">'+fmtWon(rev)+'</td></tr>');
+        rows.push('<tr class="pl-section-row"><td colspan="2" style="padding:11px 18px;font-weight:800;font-size:13px;color:var(--primary);background:var(--soft);">Ⅱ. 매출원가</td></tr>');
+        rows.push('<tr><td style="padding:11px 18px 11px 32px;border-bottom:1px solid var(--line);color:var(--muted);">매입 (공급가액 합계)</td><td style="padding:11px 18px;border-bottom:1px solid var(--line);text-align:right;color:var(--accent);font-weight:700;">'+fmtWon(cogs)+'</td></tr>');
+        rows.push('<tr style="background:#f9faff;"><td style="padding:11px 18px;border-bottom:1px solid var(--line);font-weight:800;">매출총이익</td><td style="padding:11px 18px;border-bottom:1px solid var(--line);text-align:right;font-weight:800;'+(gp>=0?'color:var(--good)':'color:var(--accent)')+'">'+fmtWon(gp)+'</td></tr>');
+        rows.push('<tr class="pl-section-row"><td colspan="2" style="padding:11px 18px;font-weight:800;font-size:13px;color:var(--primary);background:var(--soft);">Ⅲ. 판매비및일반관리비</td></tr>');
+        if(Object.keys(sgaMap).length){
+          Object.entries(sgaMap).forEach(function(e){
+            rows.push('<tr><td style="padding:9px 18px 9px 32px;border-bottom:1px dashed var(--line);color:var(--muted);">'+e[0]+'</td><td style="padding:9px 18px;border-bottom:1px dashed var(--line);text-align:right;color:var(--accent);">'+fmtWon(e[1])+'</td></tr>');
+          });
+        } else {
+          rows.push('<tr><td colspan="2" style="padding:10px 32px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);">경비 없음</td></tr>');
+        }
+        rows.push('<tr style="background:#f9faff;"><td style="padding:11px 18px;border-bottom:1px solid var(--line);font-weight:800;">판관비 합계</td><td style="padding:11px 18px;border-bottom:1px solid var(--line);text-align:right;color:var(--accent);font-weight:800;">'+fmtWon(totalSGA)+'</td></tr>');
+        rows.push('<tr style="background:var(--primary);"><td style="padding:14px 18px;color:#fff;font-weight:800;font-size:15px;">영업이익</td><td style="padding:14px 18px;color:#fff;font-weight:800;font-size:15px;text-align:right;">'+(op>=0?'+':'')+fmtWon(op)+'</td></tr>');
+        document.getElementById('plTableBody').innerHTML=rows.join('');
+      }
+      document.getElementById('plYear').addEventListener('change', renderPL);
+      document.getElementById('plMonth').addEventListener('change', renderPL);
+
+      // 부가세
+      function renderVAT() {
+        var y=parseInt(document.getElementById('vatYear').value)||new Date().getFullYear();
+        var period=document.getElementById('vatPeriod').value;
+        var tx=bizTransactions.filter(function(t){
+          var d=new Date(t.date); if(d.getFullYear()!==y)return false;
+          var mo=d.getMonth()+1;
+          if(period==='1')return mo>=1&&mo<=6;
+          if(period==='2')return mo>=7&&mo<=12;
+          return true;
+        });
+        var st=tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.vat;},0);
+        var bt=tx.filter(function(t){return(t.type==='buy'||t.type==='expense')&&t.invoice==='수취';}).reduce(function(s,t){return s+t.vat;},0);
+        var pt=st-bt;
+        document.getElementById('vatSaleAmt').textContent=fmtWon(st);
+        document.getElementById('vatBuyAmt').textContent=fmtWon(bt);
+        document.getElementById('vatPayAmt').textContent=(pt<0?'−':'')+fmtWon(Math.abs(pt));
+        document.getElementById('vatPayAmt').style.color=pt<0?'var(--good)':'var(--primary)';
+        document.getElementById('vatPayDesc').textContent=pt<0?'환급 대상입니다':'매출세액 − 매입세액';
+        var tl={sale:'매출',buy:'매입',expense:'경비'};
+        var tbody=document.querySelector('#vatDetailTable tbody');
+        tbody.innerHTML=tx.map(function(t){
+          return '<tr><td>'+t.date+'</td><td>'+tl[t.type]+'</td><td>'+escHtml(t.client||'-')+'</td><td>'+escHtml(t.account)+'</td><td style="text-align:right;">'+fmtWon(t.supply)+'</td><td style="text-align:right;font-weight:800;">'+fmtWon(t.vat)+'</td><td>'+escHtml(t.invoice)+'</td></tr>';
+        }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">데이터가 없습니다.</td></tr>';
+      }
+      document.getElementById('vatYear').addEventListener('change', renderVAT);
+      document.getElementById('vatPeriod').addEventListener('change', renderVAT);
+
+      // 거래처 관리
+      function refreshClientDatalist() {
+        var dl=document.getElementById('bzClientList');
+        dl.innerHTML=bizClients.map(function(c){return '<option value="'+escHtml(c.name)+'">';}).join('');
+      }
+      function renderClientTable() {
+        var tbody=document.getElementById('clientTableBody');
+        if(!bizClients.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">등록된 거래처가 없습니다.</td></tr>';return;}
+        tbody.innerHTML=bizClients.map(function(c){
+          var total=bizTransactions.filter(function(t){return t.client===c.name;}).reduce(function(s,t){return s+t.total;},0);
+          var tc=c.type==='매출처'?'sale':c.type==='매입처'?'buy':'';
+          return '<tr>'+
+            '<td style="font-weight:700;">'+escHtml(c.name)+'</td>'+
+            '<td style="color:var(--muted);">'+escHtml(c.bizNo||'-')+'</td>'+
+            '<td><span class="client-type-badge '+tc+'">'+escHtml(c.type)+'</span></td>'+
+            '<td>'+escHtml(c.contact||'-')+'</td>'+
+            '<td style="font-weight:800;">'+fmtWon(total)+'</td>'+
+            '<td><button class="tx-delete" onclick="deleteBizClient(\''+c.id+'\')">×</button></td>'+
+            '</tr>';
+        }).join('');
+      }
+      document.getElementById('clientAddBtn').addEventListener('click', function() {
+        var name=document.getElementById('clientName').value.trim();
+        if(!name){alert('거래처명을 입력해주세요.');return;}
+        bizClients.push({id:Date.now().toString(),name:name,bizNo:document.getElementById('clientBizNo').value.trim(),type:document.getElementById('clientType').value,contact:document.getElementById('clientContact').value.trim()});
+        saveBizData(); renderClientTable(); refreshClientDatalist();
+        ['clientName','clientBizNo','clientContact'].forEach(function(id){document.getElementById(id).value='';});
+      });
+      window.deleteBizClient = function(id) {
+        if(!confirm('거래처를 삭제할까요?'))return;
+        bizClients=bizClients.filter(function(c){return c.id!==id;}); saveBizData(); renderClientTable(); refreshClientDatalist();
+      };
+
+      // 사업용 차트
+      var bizCharts={};
+      function destroyBizChart(id){if(bizCharts[id]){bizCharts[id].destroy();delete bizCharts[id];}}
+      function renderBizCharts() {
+        if(typeof Chart==='undefined')return;
+        var cy=parseInt(document.getElementById('bzChartYear').value)||new Date().getFullYear();
+        var m12=[1,2,3,4,5,6,7,8,9,10,11,12];
+        var sd=m12.map(function(mo){return bizTransactions.filter(function(t){var d=new Date(t.date);return t.type==='sale'&&d.getFullYear()===cy&&(d.getMonth()+1)===mo;}).reduce(function(s,t){return s+t.supply;},0);});
+        var bd=m12.map(function(mo){return bizTransactions.filter(function(t){var d=new Date(t.date);return(t.type==='buy'||t.type==='expense')&&d.getFullYear()===cy&&(d.getMonth()+1)===mo;}).reduce(function(s,t){return s+t.supply;},0);});
+        var pc=['#3654ff','#ff7a59','#1faa70','#f59e0b','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#6366f1','#e11d48'];
+
+        destroyBizChart('bzChartBar');
+        bizCharts['bzChartBar']=new Chart(document.getElementById('bzChartBar').getContext('2d'),{type:'bar',data:{labels:m12.map(function(m){return m+'월';}),datasets:[{label:'매출',data:sd,backgroundColor:'rgba(31,170,112,0.75)',borderRadius:5},{label:'매입·경비',data:bd,backgroundColor:'rgba(255,122,89,0.75)',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{ticks:{callback:function(v){return(v/10000).toFixed(0)+'만';}}}}}});
+
+        destroyBizChart('bzChartPie');
+        var em={};
+        bizTransactions.filter(function(t){var d=new Date(t.date);return(t.type==='expense'||t.type==='buy')&&d.getFullYear()===cy;}).forEach(function(t){em[t.account]=(em[t.account]||0)+t.supply;});
+        var ek=Object.keys(em);
+        bizCharts['bzChartPie']=new Chart(document.getElementById('bzChartPie').getContext('2d'),{type:'doughnut',data:{labels:ek.length?ek:['데이터 없음'],datasets:[{data:ek.length?ek.map(function(k){return em[k];}): [1],backgroundColor:pc.slice(0,Math.max(1,ek.length))}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12}}}}}});
+
+        destroyBizChart('bzChartLine');
+        var pd=m12.map(function(mo,i){return sd[i]-bd[i];});
+        bizCharts['bzChartLine']=new Chart(document.getElementById('bzChartLine').getContext('2d'),{type:'line',data:{labels:m12.map(function(m){return m+'월';}),datasets:[{label:'순이익',data:pd,borderColor:'#3654ff',backgroundColor:'rgba(54,84,255,0.1)',fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:'#3654ff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{ticks:{callback:function(v){return(v/10000).toFixed(0)+'만';}}}}}});
+
+        destroyBizChart('bzChartClientBar');
+        var cs={};
+        bizTransactions.filter(function(t){return t.type==='sale'&&new Date(t.date).getFullYear()===cy&&t.client;}).forEach(function(t){cs[t.client]=(cs[t.client]||0)+t.supply;});
+        var ck=Object.keys(cs).sort(function(a,b){return cs[b]-cs[a];}).slice(0,10);
+        bizCharts['bzChartClientBar']=new Chart(document.getElementById('bzChartClientBar').getContext('2d'),{type:'bar',data:{labels:ck.length?ck:['데이터 없음'],datasets:[{label:'매출액',data:ck.length?ck.map(function(k){return cs[k];}): [0],backgroundColor:'rgba(54,84,255,0.75)',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return(v/10000).toFixed(0)+'만';}}}}}});
+      }
+      document.getElementById('bzChartYear').addEventListener('change', renderBizCharts);
+
+      // 사업용 엑셀/PDF 내보내기
+      document.getElementById('bzExportExcel').addEventListener('click', function() {
+        if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
+        var y=bizViewMonth.getFullYear(),m=bizViewMonth.getMonth();
+        var fl=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m;});
+        var tl={sale:'매출',buy:'매입',expense:'경비'};
+        var data=[['날짜','유형','거래처','계정과목','공급가액','부가세','합계','결제방법','세금계산서','메모','비고']].concat(fl.map(function(t){return[t.date,tl[t.type],t.client||'',t.account,t.supply,t.vat,t.total,t.payment,t.invoice,t.memo||'',t.note||''];}));
+        var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'사업가계부'); XLSX.writeFile(wb,'사업가계부_'+y+'년_'+(m+1)+'월.xlsx');
+      });
+      document.getElementById('bzExportPDF').addEventListener('click', function() {
+        var y=bizViewMonth.getFullYear(),m=bizViewMonth.getMonth();
+        var fl=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m;}).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+        var tl={sale:'매출',buy:'매입',expense:'경비'};
+        var rows=fl.map(function(t){return '<tr><td>'+t.date+'</td><td>'+tl[t.type]+'</td><td>'+escHtml(t.client||'-')+'</td><td>'+escHtml(t.account)+'</td><td style="text-align:right;">'+fmtWon(t.supply)+'</td><td style="text-align:right;">'+fmtWon(t.vat)+'</td><td style="text-align:right;font-weight:700;">'+fmtWon(t.total)+'</td><td>'+escHtml(t.payment)+'</td><td>'+escHtml(t.memo||'')+'</td><td>'+escHtml(t.note||'')+'</td></tr>';}).join('');
+        printTable('<table><thead><tr><th>날짜</th><th>유형</th><th>거래처</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>합계</th><th>결제방법</th><th>메모</th><th>비고</th></tr></thead><tbody>'+rows+'</tbody></table>', y+'년 '+(m+1)+'월 사업 가계부');
+      });
+      document.getElementById('plExportExcel').addEventListener('click', function() {
+        if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
+        var y=parseInt(document.getElementById('plYear').value)||new Date().getFullYear();
+        var mf=document.getElementById('plMonth').value;
+        var tx=bizTransactions.filter(function(t){var d=new Date(t.date);if(d.getFullYear()!==y)return false;if(mf!=='all'&&(d.getMonth()+1)!==parseInt(mf))return false;return true;});
+        var rev=tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+        var cogs=tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+        var sga=tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+        var wb=XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['항목','금액'],['매출액',rev],['매출원가',cogs],['매출총이익',rev-cogs],['판관비',sga],['영업이익',rev-cogs-sga]]),'손익계산서');
+        XLSX.writeFile(wb,'손익계산서_'+y+'년'+(mf==='all'?'':'_'+mf+'월')+'.xlsx');
+      });
+      document.getElementById('plExportPDF').addEventListener('click', function() {
+        printTable(document.querySelector('#plTableBody').closest('table').outerHTML, document.getElementById('plYear').value+'년 손익계산서');
+      });
+
+      // 전체 리프레시
+      function refreshBizAll() {
+        updateBizSummary(); renderBizTable(); renderClientTable(); refreshClientDatalist();
+        buildBzYearSelect('plYear'); buildBzYearSelect('vatYear'); buildBzYearSelect('bzChartYear');
+      }
+
+      // 초기화
+      document.getElementById('bzDate').value = new Date().toISOString().slice(0,10);
+      buildBizAccountSelect();
+      updateBizMonthDisplay();
+      refreshBizAll();
+
+      // ==================== /사업용 가계부 JavaScript ====================
+
+      // ==================== /가계부 JavaScript ====================
+
+    </script>
+  </body>
+</html>
