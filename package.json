@@ -1,0 +1,10 @@
+{
+  "name": "life-calculator",
+  "version": "1.0.0",
+  "description": "연봉 실수령액, 퇴직금, 대출 이자, 전세/월세 생활 돈 계산기",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {}
+}
