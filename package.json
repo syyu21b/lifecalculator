@@ -4,7 +4,8 @@
   "description": "연봉 실수령액, 퇴직금, 대출 이자, 전세/월세 생활 돈 계산기",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "deploy": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html')\" && npx wrangler deploy"
   },
   "dependencies": {}
 }
