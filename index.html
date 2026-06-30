@@ -1542,6 +1542,8 @@
             <button class="biz-sub-btn" data-bzview="bzv-vat">💰 부가세</button>
             <button class="biz-sub-btn" data-bzview="bzv-client">🏢 거래처</button>
             <button class="biz-sub-btn" data-bzview="bzv-chart">📈 차트</button>
+            <button class="biz-sub-btn" data-bzview="bzv-monthly">📅 월별통계</button>
+            <button class="biz-sub-btn" data-bzview="bzv-yearly">📆 연별통계</button>
           </nav>
 
           <!-- 거래기록 뷰 -->
@@ -1559,39 +1561,70 @@
               </label>
               <label>날짜<input type="date" id="bzDate" /></label>
               <label>
-                <div class="label-with-help">거래처 <button class="help-btn" onclick="showHelp('biz-client')">?</button></div>
+                <div class="label-with-help">상호(법인명)/거래처 <button class="help-btn" onclick="showHelp('biz-client')">?</button></div>
                 <input type="text" id="bzClient" placeholder="거래처명" list="bzClientList" />
                 <datalist id="bzClientList"></datalist>
+              </label>
+              <label>
+                <div class="label-with-help">공급하는자등록번호 <button class="help-btn" onclick="showHelp('biz-supplier-reg')">?</button></div>
+                <input type="text" id="bzSupplierRegNo" placeholder="000-00-00000" />
               </label>
               <label>
                 <div class="label-with-help">계정과목 <button class="help-btn" onclick="showHelp('biz-account')">?</button></div>
                 <select id="bzAccount"></select>
               </label>
               <label>
-                <div class="label-with-help">공급가액 <button class="help-btn" onclick="showHelp('biz-supply')">?</button></div>
-                <input type="number" id="bzSupply" placeholder="0" min="0" step="1000" />
+                <div class="label-with-help">품명 <button class="help-btn" onclick="showHelp('biz-item')">?</button></div>
+                <input type="text" id="bzItemName" placeholder="품명 입력" />
               </label>
               <label>
-                <div class="label-with-help">부가세(VAT) <button class="help-btn" onclick="showHelp('biz-vat')">?</button></div>
+                <div class="label-with-help">수량 <button class="help-btn" onclick="showHelp('biz-qty')">?</button></div>
+                <input type="number" id="bzQty" placeholder="0" min="0" step="1" />
+              </label>
+              <label>
+                <div class="label-with-help">단가 <button class="help-btn" onclick="showHelp('biz-unit-price')">?</button></div>
+                <input type="number" id="bzUnitPrice" placeholder="0" min="0" step="100" />
+              </label>
+              <label>
+                <div class="label-with-help">공급가액 <button class="help-btn" onclick="showHelp('biz-supply')">?</button></div>
+                <input type="number" id="bzSupply" placeholder="0 (수량×단가 자동계산)" min="0" step="1000" />
+              </label>
+              <label>
+                <div class="label-with-help">세액(VAT) <button class="help-btn" onclick="showHelp('biz-vat')">?</button></div>
                 <input type="number" id="bzVat" placeholder="자동계산(10%)" min="0" step="100" />
               </label>
               <label>합계금액<input type="number" id="bzTotal" placeholder="자동계산" readonly style="background:#f3f4fb;color:var(--primary);font-weight:800;" /></label>
               <label>
-                <div class="label-with-help">결제방법 <button class="help-btn" onclick="showHelp('biz-payment')">?</button></div>
+                <div class="label-with-help">지불금액 <button class="help-btn" onclick="showHelp('biz-paid')">?</button></div>
+                <input type="number" id="bzPaidAmount" placeholder="합계금액 자동입력" min="0" step="1000" />
+              </label>
+              <label>
+                <div class="label-with-help">세금계산서발급 <button class="help-btn" onclick="showHelp('biz-invoice')">?</button></div>
+                <select id="bzInvoice">
+                  <option value="없음">없음</option>
+                  <option value="발행">발행 (내가 발행)</option>
+                  <option value="수취">수취 (상대방이 발행)</option>
+                </select>
+              </label>
+              <label>
+                <div class="label-with-help">증빙 <button class="help-btn" onclick="showHelp('biz-evidence')">?</button></div>
+                <select id="bzEvidence">
+                  <option value="세금계산서">세금계산서</option>
+                  <option value="현금영수증">현금영수증</option>
+                  <option value="카드전표">카드전표</option>
+                  <option value="간이영수증">간이영수증</option>
+                  <option value="계약서">계약서</option>
+                  <option value="기타">기타</option>
+                </select>
+              </label>
+              <label>
+                <div class="label-with-help">결제수단 <button class="help-btn" onclick="showHelp('biz-payment')">?</button></div>
                 <select id="bzPayment">
                   <option value="계좌이체">계좌이체</option>
                   <option value="카드">카드</option>
                   <option value="현금">현금</option>
                   <option value="어음">어음</option>
                   <option value="외상">외상(미수/미지급)</option>
-                </select>
-              </label>
-              <label>
-                <div class="label-with-help">세금계산서 <button class="help-btn" onclick="showHelp('biz-invoice')">?</button></div>
-                <select id="bzInvoice">
-                  <option value="없음">없음</option>
-                  <option value="발행">발행 (내가 발행)</option>
-                  <option value="수취">수취 (상대방이 발행)</option>
                 </select>
               </label>
               <label>메모<input type="text" id="bzMemo" placeholder="메모 입력" /></label>
@@ -1627,8 +1660,8 @@
               </select>
             </div>
             <div class="tx-table-wrap">
-              <table class="tx-table">
-                <thead><tr><th>날짜</th><th>유형</th><th>거래처</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>합계</th><th>결제방법</th><th>세금계산서</th><th>메모</th><th>비고</th><th>영수증</th><th></th></tr></thead>
+              <table class="tx-table" style="font-size:12.5px;">
+                <thead><tr><th>번호</th><th>날짜</th><th>유형</th><th>상호(법인명)</th><th>계정과목</th><th>품명</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계금액</th><th>지불금액</th><th>결제수단</th><th>세금계산서</th><th>증빙</th><th>메모</th><th>비고</th><th>영수증</th><th></th></tr></thead>
                 <tbody id="bzTableBody"></tbody>
               </table>
             </div>
@@ -1729,6 +1762,50 @@
               <div class="chart-box"><h3>거래처별 매출 TOP 10</h3><div class="chart-canvas-wrap"><canvas id="bzChartClientBar"></canvas></div></div>
             </div>
           </div>
+
+          <!-- 월별통계 뷰 -->
+          <div class="biz-view" id="bzv-monthly">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+              <div class="biz-section-title">월별 통계 <button class="help-btn" onclick="showHelp('biz-monthly-stat')">?</button></div>
+              <label style="font-size:13.5px;font-weight:700;color:#4a5266;display:flex;align-items:center;gap:6px;">연도 <select id="bzMonthlyYear" style="min-height:36px;width:100px;"></select></label>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="stat-table" id="bzMonthlyStatTable">
+                <thead><tr><th>월</th><th>매출액</th><th>매입액</th><th>경비</th><th>순이익</th><th>세금계산서 발행액</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="export-row">
+              <button class="export-btn excel" id="bzMonthlyExportExcel">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>월별통계 엑셀
+              </button>
+              <button class="export-btn pdf" id="bzMonthlyExportPDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>월별통계 PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- 연별통계 뷰 -->
+          <div class="biz-view" id="bzv-yearly">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+              <div class="biz-section-title">연별 통계 <button class="help-btn" onclick="showHelp('biz-yearly-stat')">?</button></div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="stat-table" id="bzYearlyStatTable">
+                <thead><tr><th>연도</th><th>매출액</th><th>매입액</th><th>경비</th><th>순이익</th><th>월 평균 순이익</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="export-row">
+              <button class="export-btn excel" id="bzYearlyExportExcel">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>연별통계 엑셀
+              </button>
+              <button class="export-btn pdf" id="bzYearlyExportPDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:currentColor;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>연별통계 PDF
+              </button>
+            </div>
+          </div>
+
         </div><!-- /btc-business -->
 
       </section>
@@ -2608,7 +2685,15 @@
         'biz-vat-sale': { title:'매출세액', desc:'과세기간 내 매출 거래에서 발생한 부가세의 합계입니다.', usage:'• 거래기록에서 유형을 [매출]로 입력한 거래의 부가세가 집계됩니다.\n• 세금계산서 발행 여부와 무관하게 모든 매출 부가세가 포함됩니다.\n• 세율: 일반과세자 10%, 간이과세자는 업종별로 다릅니다.' },
         'biz-vat-buy': { title:'매입세액', desc:'세금계산서를 수취한 매입·경비 거래의 부가세 합계입니다.', usage:'• [세금계산서: 수취]로 기록된 거래의 부가세만 공제됩니다.\n• 세금계산서 없이 현금·카드로 지불한 매입은 원칙적으로 공제 불가합니다.\n• 접대비(한도 초과분)는 매입세액 불공제 항목에 해당합니다.' },
         'biz-vat-pay': { title:'납부(환급)세액', desc:'실제로 국세청에 납부하거나 환급받을 최종 세액입니다.', usage:'• 납부세액 = 매출세액 − 매입세액\n• 양수(+): 납부해야 할 금액\n• 음수(−): 환급받을 금액\n• 매입세액이 매출세액보다 크면 환급 신청이 가능합니다.\n• 예정신고(1·7월), 확정신고(4·7·10월·다음해 1월) 일정을 확인하세요.' },
-        'biz-client-mgmt': { title:'거래처 관리', desc:'자주 거래하는 고객사·공급업체 정보를 등록하고 관리합니다.', usage:'• 거래처를 등록하면 거래기록 입력 시 이름 자동완성이 지원됩니다.\n• 총 거래액은 해당 거래처로 기록된 모든 거래의 합계금액입니다.\n• 사업자등록번호는 세금계산서 발행·조회 시 필요합니다.\n• 유형: 매출처(납품처), 매입처(구매처), 양방향(매출·매입 모두)' }
+        'biz-client-mgmt': { title:'거래처 관리', desc:'자주 거래하는 고객사·공급업체 정보를 등록하고 관리합니다.', usage:'• 거래처를 등록하면 거래기록 입력 시 이름 자동완성이 지원됩니다.\n• 총 거래액은 해당 거래처로 기록된 모든 거래의 합계금액입니다.\n• 사업자등록번호는 세금계산서 발행·조회 시 필요합니다.\n• 유형: 매출처(납품처), 매입처(구매처), 양방향(매출·매입 모두)' },
+        'biz-supplier-reg': { title:'공급하는자등록번호', desc:'거래 상대방(공급자)의 사업자등록번호입니다.', usage:'• 세금계산서에 표시되는 공급자의 사업자등록번호를 입력합니다.\n• 거래처 탭에서 등록된 거래처를 선택하면 자동으로 채워집니다.\n• 형식: 000-00-00000\n• 세금계산서 발행·수취 시 상대방의 사업자번호 확인이 중요합니다.' },
+        'biz-item': { title:'품명', desc:'거래된 상품 또는 서비스의 이름입니다.', usage:'• 세금계산서에 기재되는 품목명을 입력합니다.\n• 예) 컴퓨터, 소프트웨어 개발 용역, 원재료, 컨설팅 서비스 등\n• 여러 품목이 있을 경우 대표 품목명을 입력하고 메모에 상세 내역을 기록하세요.' },
+        'biz-qty': { title:'수량', desc:'거래된 상품 또는 서비스의 수량입니다.', usage:'• 수량과 단가를 모두 입력하면 공급가액이 자동으로 계산됩니다.\n• 공급가액 = 수량 × 단가\n• 용역(서비스) 거래의 경우 1로 입력하는 것이 일반적입니다.\n• 수량이 없는 거래는 비워두고 공급가액을 직접 입력하세요.' },
+        'biz-unit-price': { title:'단가', desc:'상품 또는 서비스 1개당 가격(부가세 제외)입니다.', usage:'• 부가세를 제외한 순수 단가를 입력합니다.\n• 단가 × 수량 = 공급가액으로 자동 계산됩니다.\n• 부가세가 포함된 단가라면 ÷1.1을 하여 입력하세요.\n• 예) 부가세포함 단가 110,000원 → 단가 100,000원 입력' },
+        'biz-paid': { title:'지불금액', desc:'실제로 지불하거나 받은 금액입니다.', usage:'• 합계금액과 동일하면 자동으로 채워집니다.\n• 부분 결제나 선급금이 있는 경우 실제 지불된 금액을 입력합니다.\n• 미결제 금액 = 합계금액 − 지불금액으로 관리됩니다.\n• 분할 납부 시 각 납부 시점마다 별도 거래로 기록하는 것을 권장합니다.' },
+        'biz-evidence': { title:'증빙', desc:'거래를 증명하는 서류의 종류입니다.', usage:'• 세금계산서: 부가세 신고용 공식 증빙 서류 (매입세액 공제 가능)\n• 현금영수증: 현금 결제 시 발급되는 영수증 (매입세액 공제 가능)\n• 카드전표: 신용·체크카드 결제 전표 (매입세액 공제 가능)\n• 간이영수증: 일반 영수증 (매입세액 공제 불가)\n• 계약서: 계약서를 증빙으로 사용\n• 기타: 기타 증빙 서류\n※ 세금계산서·현금영수증·카드전표만 매입세액 공제가 가능합니다.' },
+        'biz-monthly-stat': { title:'월별 통계', desc:'선택한 연도의 월별 매출·매입·경비·순이익을 한눈에 확인합니다.', usage:'• 매출액: 해당 월 매출 거래의 공급가액 합계\n• 매입액: 해당 월 매입 거래의 공급가액 합계\n• 경비: 해당 월 경비 거래의 공급가액 합계\n• 순이익: 매출액 − 매입액 − 경비\n• 세금계산서 발행액: 해당 월 발행한 세금계산서의 합계금액\n연도를 변경하면 해당 연도의 월별 현황을 확인할 수 있습니다.' },
+        'biz-yearly-stat': { title:'연별 통계', desc:'연도별 사업 성과를 비교 분석합니다.', usage:'• 전체 거래 기록을 연도별로 집계하여 보여줍니다.\n• 순이익: 매출액 − 매입액 − 경비\n• 월 평균 순이익: 연간 순이익 ÷ 12\n• 엑셀로 내보내어 추가 분석이 가능합니다.' }
       };
 
       // 도움말 모달 표시
@@ -2648,6 +2733,8 @@
           if (target === 'bzv-vat') { buildBzYearSelect('vatYear'); renderVAT(); }
           if (target === 'bzv-client') renderClientTable();
           if (target === 'bzv-chart') { buildBzYearSelect('bzChartYear'); setTimeout(renderBizCharts, 50); }
+          if (target === 'bzv-monthly') { buildBzYearSelect('bzMonthlyYear'); renderBizMonthlyStats(); }
+          if (target === 'bzv-yearly') renderBizYearlyStats();
         });
       });
 
@@ -2712,17 +2799,45 @@
       }
       document.getElementById('bzType').addEventListener('change', buildBizAccountSelect);
 
-      // 공급가액 입력 시 부가세·합계 자동 계산
+      // 수량·단가 → 공급가액 자동계산
+      function updateBzFromQtyPrice() {
+        var qty = parseFloat(document.getElementById('bzQty').value) || 0;
+        var up = parseFloat(document.getElementById('bzUnitPrice').value) || 0;
+        if (qty > 0 && up > 0) {
+          var supply = qty * up;
+          document.getElementById('bzSupply').value = supply;
+          var v = Math.round(supply * 0.1);
+          document.getElementById('bzVat').value = v;
+          document.getElementById('bzTotal').value = supply + v;
+          document.getElementById('bzPaidAmount').value = supply + v;
+        }
+      }
+      document.getElementById('bzQty').addEventListener('input', updateBzFromQtyPrice);
+      document.getElementById('bzUnitPrice').addEventListener('input', updateBzFromQtyPrice);
+
+      // 공급가액 입력 시 세액·합계·지불금액 자동계산
       document.getElementById('bzSupply').addEventListener('input', function() {
         var s = parseFloat(this.value) || 0;
         var v = Math.round(s * 0.1);
         document.getElementById('bzVat').value = v;
         document.getElementById('bzTotal').value = s + v;
+        document.getElementById('bzPaidAmount').value = s + v;
       });
       document.getElementById('bzVat').addEventListener('input', function() {
         var s = parseFloat(document.getElementById('bzSupply').value) || 0;
         var v = parseFloat(this.value) || 0;
-        document.getElementById('bzTotal').value = s + v;
+        var total = s + v;
+        document.getElementById('bzTotal').value = total;
+        document.getElementById('bzPaidAmount').value = total;
+      });
+
+      // 거래처 선택 시 사업자등록번호 자동채움
+      document.getElementById('bzClient').addEventListener('input', function() {
+        var name = this.value.trim();
+        var matched = bizClients.find(function(c){ return c.name === name; });
+        if (matched && matched.bizNo) {
+          document.getElementById('bzSupplierRegNo').value = matched.bizNo;
+        }
       });
 
       // 사업용 뷰 월 네비게이션
@@ -2762,23 +2877,30 @@
           if(tf!=='all'&&t.type!==tf) return false; return true;
         }).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
         var tbody = document.getElementById('bzTableBody');
-        if (!rows.length) { tbody.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">거래 내역이 없습니다.</td></tr>'; return; }
+        if (!rows.length) { tbody.innerHTML='<tr><td colspan="19" style="text-align:center;color:var(--muted);padding:24px;">거래 내역이 없습니다.</td></tr>'; return; }
         var tl = {sale:'매출',buy:'매입',expense:'경비'};
         var tc = {sale:'background:var(--good-soft);color:var(--good)',buy:'background:var(--accent-soft);color:#cf5a37',expense:'background:var(--soft);color:var(--primary)'};
-        tbody.innerHTML = rows.map(function(t) {
+        tbody.innerHTML = rows.map(function(t, idx) {
           var as = t.type==='sale'?'color:var(--good);font-weight:800;':'color:var(--accent);font-weight:800;';
+          var paidAmt = t.paidAmount != null ? t.paidAmount : t.total;
           return '<tr>'+
+            '<td style="color:var(--muted);font-size:12px;text-align:center;">'+(idx+1)+'</td>'+
             '<td>'+t.date+'</td>'+
             '<td><span class="tx-badge" style="'+tc[t.type]+'">'+tl[t.type]+'</span></td>'+
             '<td style="font-weight:700;">'+escHtml(t.client||'-')+'</td>'+
-            '<td style="color:var(--muted);">'+escHtml(t.account||'-')+'</td>'+
+            '<td style="color:var(--muted);font-size:12px;">'+escHtml(t.account||'-')+'</td>'+
+            '<td style="color:var(--muted);">'+escHtml(t.itemName||'-')+'</td>'+
+            '<td style="text-align:right;color:var(--muted);">'+(t.quantity||'-')+'</td>'+
+            '<td style="text-align:right;color:var(--muted);">'+(t.unitPrice?fmtWon(t.unitPrice):'-')+'</td>'+
             '<td style="'+as+'">'+fmtWon(t.supply)+'</td>'+
             '<td style="color:var(--muted);">'+fmtWon(t.vat)+'</td>'+
             '<td style="font-weight:800;">'+fmtWon(t.total)+'</td>'+
+            '<td style="font-weight:700;color:var(--primary);">'+fmtWon(paidAmt)+'</td>'+
             '<td><span class="pay-badge">'+escHtml(t.payment)+'</span></td>'+
             '<td style="font-size:12px;color:var(--muted);">'+escHtml(t.invoice)+'</td>'+
-            '<td style="font-size:13px;">'+escHtml(t.memo||'')+'</td>'+
-            '<td style="font-size:13px;color:var(--muted);">'+escHtml(t.note||'')+'</td>'+
+            '<td style="font-size:12px;color:var(--muted);">'+escHtml(t.evidence||'-')+'</td>'+
+            '<td style="font-size:12px;">'+escHtml(t.memo||'')+'</td>'+
+            '<td style="font-size:12px;color:var(--muted);">'+escHtml(t.note||'')+'</td>'+
             '<td>'+(t.receiptData?'<img src="'+t.receiptData+'" class="tx-img-thumb" alt="영수증" onclick="openBzReceiptModal(\''+t.id+'\')">':'<span class="tx-no-img">-</span>')+'</td>'+
             '<td><button class="tx-delete" onclick="deleteBizTx(\''+t.id+'\')">×</button></td>'+
             '</tr>';
@@ -2790,9 +2912,16 @@
         var type=document.getElementById('bzType').value;
         var date=document.getElementById('bzDate').value;
         var client=document.getElementById('bzClient').value.trim();
+        var supplierRegNo=document.getElementById('bzSupplierRegNo').value.trim();
         var account=document.getElementById('bzAccount').value;
+        var itemName=document.getElementById('bzItemName').value.trim();
+        var quantity=parseFloat(document.getElementById('bzQty').value)||0;
+        var unitPrice=parseFloat(document.getElementById('bzUnitPrice').value)||0;
         var supply=parseFloat(document.getElementById('bzSupply').value)||0;
         var vat=parseFloat(document.getElementById('bzVat').value)||0;
+        var paidAmtVal=document.getElementById('bzPaidAmount').value;
+        var paidAmount=paidAmtVal!==''?parseFloat(paidAmtVal):(supply+vat);
+        var evidence=document.getElementById('bzEvidence').value;
         var payment=document.getElementById('bzPayment').value;
         var invoice=document.getElementById('bzInvoice').value;
         var memo=document.getElementById('bzMemo').value;
@@ -2800,9 +2929,18 @@
         var receiptFile=document.getElementById('bzReceipt').files[0];
         if (!date||supply<=0){alert('날짜와 공급가액을 입력해주세요.');return;}
         function addBizTx(receiptData) {
-          bizTransactions.push({id:Date.now().toString(),type:type,date:date,client:client,account:account,supply:supply,vat:vat,total:supply+vat,payment:payment,invoice:invoice,memo:memo,note:note,receiptData:receiptData||null});
+          bizTransactions.push({
+            id:Date.now().toString(),type:type,date:date,
+            client:client,supplierRegNo:supplierRegNo,
+            account:account,itemName:itemName,
+            quantity:quantity,unitPrice:unitPrice,
+            supply:supply,vat:vat,total:supply+vat,
+            paidAmount:paidAmount,evidence:evidence,
+            payment:payment,invoice:invoice,memo:memo,note:note,
+            receiptData:receiptData||null
+          });
           saveBizData(); refreshBizAll();
-          ['bzSupply','bzVat','bzTotal','bzMemo','bzNote','bzClient'].forEach(function(id){document.getElementById(id).value='';});
+          ['bzSupply','bzVat','bzTotal','bzMemo','bzNote','bzClient','bzSupplierRegNo','bzItemName','bzQty','bzUnitPrice','bzPaidAmount'].forEach(function(id){document.getElementById(id).value='';});
           clearBzReceipt();
         }
         if (receiptFile) {
@@ -2961,17 +3099,32 @@
       document.getElementById('bzExportExcel').addEventListener('click', function() {
         if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
         var y=bizViewMonth.getFullYear(),m=bizViewMonth.getMonth();
-        var fl=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m;});
-        var tl={sale:'매출',buy:'매입',expense:'경비'};
-        var data=[['날짜','유형','거래처','계정과목','공급가액','부가세','합계','결제방법','세금계산서','메모','비고']].concat(fl.map(function(t){return[t.date,tl[t.type],t.client||'',t.account,t.supply,t.vat,t.total,t.payment,t.invoice,t.memo||'',t.note||''];}));
+        var fl=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m;}).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+        var header=['일련번호','세금계산서발급','공급하는자등록번호','상호(법인명)','품명','수량','단가','공급가액','세액','합계금액','지불금액','증빙','결제수단','비고'];
+        var data=[header].concat(fl.map(function(t,i){return[
+          i+1, t.invoice||'없음', t.supplierRegNo||'', t.client||'',
+          t.itemName||'', t.quantity||0, t.unitPrice||0,
+          t.supply, t.vat, t.total, t.paidAmount!=null?t.paidAmount:t.total,
+          t.evidence||'', t.payment, t.note||''
+        ];}));
         var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'사업가계부'); XLSX.writeFile(wb,'사업가계부_'+y+'년_'+(m+1)+'월.xlsx');
       });
       document.getElementById('bzExportPDF').addEventListener('click', function() {
         var y=bizViewMonth.getFullYear(),m=bizViewMonth.getMonth();
         var fl=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m;}).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
-        var tl={sale:'매출',buy:'매입',expense:'경비'};
-        var rows=fl.map(function(t){return '<tr><td>'+t.date+'</td><td>'+tl[t.type]+'</td><td>'+escHtml(t.client||'-')+'</td><td>'+escHtml(t.account)+'</td><td style="text-align:right;">'+fmtWon(t.supply)+'</td><td style="text-align:right;">'+fmtWon(t.vat)+'</td><td style="text-align:right;font-weight:700;">'+fmtWon(t.total)+'</td><td>'+escHtml(t.payment)+'</td><td>'+escHtml(t.memo||'')+'</td><td>'+escHtml(t.note||'')+'</td></tr>';}).join('');
-        printTable('<table><thead><tr><th>날짜</th><th>유형</th><th>거래처</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>합계</th><th>결제방법</th><th>메모</th><th>비고</th></tr></thead><tbody>'+rows+'</tbody></table>', y+'년 '+(m+1)+'월 사업 가계부');
+        var headers=['일련번호','세금계산서발급','공급하는자등록번호','상호(법인명)','품명','수량','단가','공급가액','세액','합계금액','지불금액','증빙','결제수단','비고'];
+        var rows=fl.map(function(t,i){
+          var cells=[
+            i+1, escHtml(t.invoice||'없음'), escHtml(t.supplierRegNo||''), escHtml(t.client||'-'),
+            escHtml(t.itemName||''), t.quantity||0, t.unitPrice?fmtWon(t.unitPrice):'-',
+            fmtWon(t.supply), fmtWon(t.vat), fmtWon(t.total),
+            fmtWon(t.paidAmount!=null?t.paidAmount:t.total),
+            escHtml(t.evidence||''), escHtml(t.payment), escHtml(t.note||'')
+          ];
+          return '<tr>'+cells.map(function(v,ci){var align=(ci>=7&&ci<=10)?'text-align:right;':'';return '<td style="'+align+'">'+v+'</td>';}).join('')+'</tr>';
+        }).join('');
+        var thead='<thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead>';
+        printTable('<table>'+thead+'<tbody>'+rows+'</tbody></table>', y+'년 '+(m+1)+'월 사업 가계부');
       });
       document.getElementById('plExportExcel').addEventListener('click', function() {
         if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
@@ -2989,10 +3142,106 @@
         printTable(document.querySelector('#plTableBody').closest('table').outerHTML, document.getElementById('plYear').value+'년 손익계산서');
       });
 
+      // 월별통계
+      function renderBizMonthlyStats() {
+        var y = parseInt(document.getElementById('bzMonthlyYear').value) || new Date().getFullYear();
+        var months = [1,2,3,4,5,6,7,8,9,10,11,12];
+        var tbody = document.querySelector('#bzMonthlyStatTable tbody');
+        var rows = months.map(function(mo) {
+          var tx = bizTransactions.filter(function(t){
+            var d = new Date(t.date);
+            return d.getFullYear()===y && (d.getMonth()+1)===mo;
+          });
+          var sale = tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+          var buy = tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+          var exp = tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+          var profit = sale - buy - exp;
+          var invoiceAmt = tx.filter(function(t){return t.invoice==='발행';}).reduce(function(s,t){return s+t.total;},0);
+          var pc = profit >= 0 ? 'color:var(--good)' : 'color:var(--accent)';
+          return '<tr>'+
+            '<td><strong>'+mo+'월</strong></td>'+
+            '<td style="color:var(--good);font-weight:700;">'+fmtWon(sale)+'</td>'+
+            '<td style="color:var(--accent);font-weight:700;">'+fmtWon(buy)+'</td>'+
+            '<td style="color:#f59e0b;font-weight:700;">'+fmtWon(exp)+'</td>'+
+            '<td style="'+pc+';font-weight:800;">'+fmtWon(profit)+'</td>'+
+            '<td style="color:var(--primary);font-weight:700;">'+fmtWon(invoiceAmt)+'</td>'+
+            '</tr>';
+        });
+        tbody.innerHTML = rows.join('');
+      }
+
+      // 연별통계
+      function renderBizYearlyStats() {
+        var years = new Set([new Date().getFullYear()]);
+        bizTransactions.forEach(function(t){ years.add(new Date(t.date).getFullYear()); });
+        var tbody = document.querySelector('#bzYearlyStatTable tbody');
+        var rows = Array.from(years).sort(function(a,b){return b-a;}).map(function(y) {
+          var tx = bizTransactions.filter(function(t){ return new Date(t.date).getFullYear()===y; });
+          var sale = tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+          var buy = tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+          var exp = tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+          var profit = sale - buy - exp;
+          var avgMo = Math.round(profit / 12);
+          var pc = profit >= 0 ? 'color:var(--good)' : 'color:var(--accent)';
+          return '<tr>'+
+            '<td><strong>'+y+'년</strong></td>'+
+            '<td style="color:var(--good);font-weight:700;">'+fmtWon(sale)+'</td>'+
+            '<td style="color:var(--accent);font-weight:700;">'+fmtWon(buy)+'</td>'+
+            '<td style="color:#f59e0b;font-weight:700;">'+fmtWon(exp)+'</td>'+
+            '<td style="'+pc+';font-weight:800;">'+fmtWon(profit)+'</td>'+
+            '<td style="color:var(--muted);font-weight:700;">'+fmtWon(avgMo)+'</td>'+
+            '</tr>';
+        });
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">데이터 없음</td></tr>';
+      }
+
+      document.getElementById('bzMonthlyYear').addEventListener('change', renderBizMonthlyStats);
+
+      // 월별통계 내보내기
+      document.getElementById('bzMonthlyExportExcel').addEventListener('click', function() {
+        if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
+        var y = parseInt(document.getElementById('bzMonthlyYear').value)||new Date().getFullYear();
+        var header=['월','매출액','매입액','경비','순이익','세금계산서 발행액'];
+        var data=[header].concat([1,2,3,4,5,6,7,8,9,10,11,12].map(function(mo){
+          var tx=bizTransactions.filter(function(t){var d=new Date(t.date);return d.getFullYear()===y&&(d.getMonth()+1)===mo;});
+          var sale=tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+          var buy=tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+          var exp=tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+          var inv=tx.filter(function(t){return t.invoice==='발행';}).reduce(function(s,t){return s+t.total;},0);
+          return [mo+'월',sale,buy,exp,sale-buy-exp,inv];
+        }));
+        var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'월별통계'); XLSX.writeFile(wb,'사업가계부_월별통계_'+y+'년.xlsx');
+      });
+      document.getElementById('bzMonthlyExportPDF').addEventListener('click', function() {
+        var y = parseInt(document.getElementById('bzMonthlyYear').value)||new Date().getFullYear();
+        printTable(document.getElementById('bzMonthlyStatTable').outerHTML, y+'년 사업 가계부 월별통계');
+      });
+
+      // 연별통계 내보내기
+      document.getElementById('bzYearlyExportExcel').addEventListener('click', function() {
+        if(typeof XLSX==='undefined'){alert('잠시 후 다시 시도해주세요.');return;}
+        var years=new Set([new Date().getFullYear()]);
+        bizTransactions.forEach(function(t){years.add(new Date(t.date).getFullYear());});
+        var header=['연도','매출액','매입액','경비','순이익','월평균순이익'];
+        var data=[header].concat(Array.from(years).sort(function(a,b){return b-a;}).map(function(y){
+          var tx=bizTransactions.filter(function(t){return new Date(t.date).getFullYear()===y;});
+          var sale=tx.filter(function(t){return t.type==='sale';}).reduce(function(s,t){return s+t.supply;},0);
+          var buy=tx.filter(function(t){return t.type==='buy';}).reduce(function(s,t){return s+t.supply;},0);
+          var exp=tx.filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.supply;},0);
+          return [y+'년',sale,buy,exp,sale-buy-exp,Math.round((sale-buy-exp)/12)];
+        }));
+        var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'연별통계'); XLSX.writeFile(wb,'사업가계부_연별통계.xlsx');
+      });
+      document.getElementById('bzYearlyExportPDF').addEventListener('click', function() {
+        printTable(document.getElementById('bzYearlyStatTable').outerHTML, '사업 가계부 연별통계');
+      });
+
       // 전체 리프레시
       function refreshBizAll() {
         updateBizSummary(); renderBizTable(); renderClientTable(); refreshClientDatalist();
         buildBzYearSelect('plYear'); buildBzYearSelect('vatYear'); buildBzYearSelect('bzChartYear');
+        buildBzYearSelect('bzMonthlyYear');
+        renderBizMonthlyStats(); renderBizYearlyStats();
       }
 
       // 초기화
