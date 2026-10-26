@@ -6,6 +6,19 @@ const PORT = 3000;
 const HTML_FILE = path.join(__dirname, 'index.html');
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/favicon.png' || req.url === '/favicon.ico') {
+    fs.readFile(path.join(__dirname, 'favicon.png'), (err, data) => {
+      if (err) {
+        res.writeHead(404);
+        res.end();
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'image/png' });
+      res.end(data);
+    });
+    return;
+  }
+
   fs.readFile(HTML_FILE, 'utf8', (err, data) => {
     if (err) {
       res.writeHead(500);
